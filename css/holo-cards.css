@@ -330,70 +330,80 @@
   opacity: calc(var(--holo-opacity) * 0.85);
 }
 
-/* ---------- 7. PROCREATE 3D METALLIC (PBR Liquid Chrome & Brushed Alloy) ----------
-   Works sharply on pure white backgrounds AND dark art without ANY blur! */
+/* ---------- 7. PROCREATE 3D METALLIC (Realistic Metallic Ink & Foil Paper Reflection) ----------
+   Inspired by Procreate's viral 3D Metallic Foil effect: crisp moving studio-window
+   mirror reflection + fine metallic foil micro-grain + color-preserving liquid chrome/gold! */
 .holo-card[data-holo="procreate-metal"] .holo-foil {
   z-index: 3;
   background-image:
-    /* Crisp PBR studio HDRI metallic horizon reflections (graphite -> chrome -> warm gold-silver) */
+    /* Fine metallic foil / cardstock micro-bump grain (gives physical foil-on-paper realism!) */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' seed='11' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23ffffff' surfaceScale='1.6' diffuseConstant='1.15'%3E%3CfeDistantLight azimuth='45' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='0.28'/%3E%3C/svg%3E"),
+    /* Realistic mirror-foil HDRI reflection bands (deep metallic shadow -> molten chrome/gold -> crisp studio light) */
     linear-gradient(
       var(--angle),
-      rgba(36, 46, 66, 0.54) 0%,
-      rgba(145, 162, 188, 0.34) 17%,
-      rgba(255, 252, 245, 0.72) 29%,
-      rgba(44, 54, 74, 0.58) 41%,
-      rgba(195, 210, 232, 0.52) 51%,
-      rgba(255, 255, 255, 0.82) 56%,
-      rgba(72, 86, 112, 0.48) 66%,
-      rgba(225, 198, 146, 0.48) 78%,
-      rgba(34, 44, 62, 0.52) 92%,
-      rgba(210, 222, 240, 0.46) 100%
-    ),
-    /* Ultra-fine anisotropic brushed-metal micro lines */
-    repeating-linear-gradient(
-      calc(var(--angle) + 90deg),
-      rgba(255, 255, 255, 0.14) 0px,
-      rgba(255, 255, 255, 0.02) 1px,
-      rgba(25, 35, 55, 0.10) 2px,
-      transparent 3px
+      rgba(26, 32, 46, 0.56) 0%,
+      rgba(130, 146, 174, 0.34) 16%,
+      rgba(255, 248, 232, 0.88) 28%,
+      rgba(220, 188, 128, 0.55) 35%,
+      rgba(28, 34, 48, 0.62) 45%,
+      rgba(218, 232, 252, 0.68) 54%,
+      rgba(255, 255, 255, 0.94) 59%,
+      rgba(72, 86, 114, 0.50) 69%,
+      rgba(235, 206, 150, 0.56) 80%,
+      rgba(24, 30, 44, 0.56) 92%,
+      rgba(205, 220, 242, 0.44) 100%
     );
-  background-size: 260% 260%, 100% 100%;
-  background-position: var(--pos-x) var(--pos-y), center;
+  background-size: 220px 220px, 280% 280%;
+  background-position: 0 0, var(--pos-x) var(--pos-y);
   mix-blend-mode: hard-light;
-  opacity: calc(clamp(0.35, var(--hyp), 1) * var(--holo-intensity) * 0.62);
+  opacity: calc(clamp(0.38, var(--hyp), 1) * var(--holo-intensity) * 0.68);
 }
 
 .holo-card[data-holo="procreate-metal"] .holo-sparkle {
   z-index: 4;
   background-image:
-    /* Razor-sharp Procreate 3D liquid chrome specular bar */
+    /* Ultra-crisp moving studio-window reflection blade (Procreate light sweep!) */
     linear-gradient(
-      calc(var(--angle) - 6deg),
-      transparent 40%,
-      rgba(180, 198, 224, 0.32) 46%,
-      rgba(255, 255, 255, 0.85) 49.5%,
-      rgba(245, 226, 185, 0.55) 51.5%,
-      rgba(68, 82, 108, 0.25) 55%,
-      transparent 61%
-    );
-  background-size: 240% 240%;
-  background-position: var(--pos-x) var(--pos-y);
+      calc(var(--angle) - 8deg),
+      transparent 35%,
+      rgba(255, 236, 192, 0.28) 43%,
+      rgba(255, 255, 255, 0.94) 48.5%,
+      rgba(255, 250, 236, 0.96) 50.5%,
+      rgba(190, 212, 245, 0.44) 53.5%,
+      rgba(38, 48, 68, 0.28) 58%,
+      transparent 65%
+    ),
+    /* Metallic ink micro-flakes catching the light */
+    radial-gradient(1px 1px at 18% 24%, rgba(255, 255, 255, 0.95) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 62% 38%, rgba(255, 232, 170, 0.92) 50%, transparent 100%),
+    radial-gradient(1px 1px at 42% 74%, rgba(220, 238, 255, 0.92) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 84% 66%, rgba(255, 255, 255, 0.95) 50%, transparent 100%);
+  background-size: 260% 260%, 72px 72px, 88px 88px, 64px 64px, 96px 96px;
+  background-position:
+    var(--pos-x) var(--pos-y),
+    calc(var(--pos-x) * 0.6) calc(var(--pos-y) * 0.6),
+    calc(var(--pos-x) * -0.5) calc(var(--pos-y) * 0.7),
+    calc(var(--pos-x) * 0.4) calc(var(--pos-y) * -0.5),
+    calc(var(--pos-x) * -0.7) calc(var(--pos-y) * -0.4);
   mix-blend-mode: hard-light;
-  opacity: calc(clamp(0.32, var(--hyp), 1) * var(--holo-intensity) * 0.72);
+  opacity: calc(clamp(0.35, var(--hyp), 1) * var(--holo-intensity) * 0.78);
 }
 
 .holo-card[data-holo="procreate-metal"] .holo-glare {
-  background: linear-gradient(
-    calc(var(--angle) + 20deg),
-    transparent 32%,
-    rgba(255, 255, 255, 0.36) 49%,
-    rgba(210, 226, 255, 0.16) 53%,
-    transparent 68%
-  );
-  background-size: 230% 230%;
+  background:
+    /* Secondary glossy foil highlight sweeping across the angled sheet */
+    linear-gradient(
+      calc(var(--angle) + 18deg),
+      transparent 30%,
+      rgba(255, 252, 240, 0.44) 48%,
+      rgba(255, 255, 255, 0.68) 50%,
+      rgba(205, 224, 255, 0.24) 54%,
+      transparent 70%
+    );
+  background-size: 250% 250%;
   background-position: var(--pos-x) var(--pos-y);
   mix-blend-mode: overlay;
-  opacity: calc(clamp(0.25, var(--hyp), 1) * var(--holo-intensity) * 0.75);
+  opacity: calc(clamp(0.32, var(--hyp), 1) * var(--holo-intensity) * 0.85);
 }
 
 /* ---------- Crisp Glossy Card Glare Layer (No Milky/Blurry Fog!) ---------- */

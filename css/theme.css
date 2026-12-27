@@ -353,9 +353,11 @@ body[data-theme="royal-obsidian"] .app-backdrop {
   justify-content: center;
   padding: 10px 20px 16px;
   z-index: 30;
+  pointer-events: none;
 }
 
 .dock-pill {
+  pointer-events: auto;
   display: flex;
   align-items: center;
   gap: 14px;

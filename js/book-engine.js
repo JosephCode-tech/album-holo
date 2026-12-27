@@ -377,13 +377,18 @@
       const clamped = Math.max(0, Math.min(maxSheet, targetSheet));
       if (clamped === this.currentSheet) return;
 
+      if (this._jumpTimer) {
+        clearTimeout(this._jumpTimer);
+        this._jumpTimer = null;
+      }
+
       const step = () => {
         if (this.currentSheet < clamped) {
           this.nextPage();
-          if (this.currentSheet < clamped) setTimeout(step, 110);
+          if (this.currentSheet < clamped) this._jumpTimer = setTimeout(step, 105);
         } else if (this.currentSheet > clamped) {
           this.prevPage();
-          if (this.currentSheet > clamped) setTimeout(step, 110);
+          if (this.currentSheet > clamped) this._jumpTimer = setTimeout(step, 105);
         }
       };
       step();
@@ -436,6 +441,15 @@
     }
 
     _bindSheetInteractions() {
+      // Direct listener on Back Cover 'Volver a la Portada' button for 100% reliability
+      this.sheetsContainer.querySelectorAll('[data-action="jump-cover"]').forEach((btn) => {
+        btn.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          this.jumpToSheet(0);
+        });
+      });
+
       this.sheetsContainer.onclick = (e) => {
         const trigger = e.target.closest('[data-action]');
         if (!trigger) return;
