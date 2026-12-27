@@ -1,16 +1,1 @@
-[
-  {
-    "id": "sample-starlight-siren",
-    "title": "Starlight Siren · Aurelia",
-    "subtitle": "星海の歌姫 // CELESTIAL LGR",
-    "rarity": "LGR",
-    "holo": "galaxy",
-    "frame": "crystal",
-    "holoIntensity": 1.15,
-    "note": "Ilustración inicial de muestra. Entra en Modo Creador (?admin=1) para subir tus propios dibujos directo a GitHub.",
-    "date": "2026-12-22",
-    "favorite": true,
-    "order": 0,
-    "image": "./assets/samples/starlight-siren.jpg"
-  }
-]
+[]
