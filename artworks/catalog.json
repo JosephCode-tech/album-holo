@@ -12,5 +12,19 @@
     "favorite": true,
     "order": 0,
     "image": "./assets/samples/starlight-siren.jpg"
+  },
+  {
+    "id": "art-1798402905286-fcsdj",
+    "title": "MANDY",
+    "subtitle": "GTA VI",
+    "rarity": "UR",
+    "holo": "sakura-gold",
+    "frame": "ssr",
+    "holoIntensity": 1.05,
+    "date": "2026-12-27",
+    "note": "",
+    "favorite": false,
+    "order": 1,
+    "image": "https://raw.githubusercontent.com/JosephCode-tech/album-holo/main/artworks/images/joseph-arts-1798402905287-3ezf.jpg"
   }
 ]
