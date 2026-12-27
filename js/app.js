@@ -660,7 +660,7 @@
       showToast('Sesión cerrada. Álbum en Modo Seguidores.', '🔒');
     });
 
-    // Secret 5 quick clicks on the Joseph Arts logo opens GitHub Creator Login
+    // Secret 5 quick clicks on the Joseph Arts logo opens GitHub Creator Mode
     let logoTapCount = 0;
     let logoTapTimer = null;
     document.getElementById('brand-home-btn').addEventListener('click', () => {
@@ -672,7 +672,11 @@
       if (logoTapCount >= 5) {
         logoTapCount = 0;
         if (global.WaifuAlbum.Cloud.isAuthenticated()) {
-          showToast('Ya estás conectado en Modo Creador En Vivo.', '✦');
+          state.viewerMode = false;
+          applyViewerMode();
+          updateCloudAdminButtons();
+          global.WaifuAlbum.Book.render(state.artworks, state.settings, global.WaifuAlbum.Book.currentSheet, false);
+          showToast('Modo Creador En Vivo activado.', '👑');
         } else {
           openModal('admin-login-modal');
         }
@@ -691,8 +695,12 @@
     const Cloud = global.WaifuAlbum.Cloud;
     const logoutBtn = document.getElementById('btn-admin-logout');
     const publishBtn = document.getElementById('btn-open-publish');
+    const adminBadge = document.getElementById('hud-admin-badge');
+    const inLiveAdmin = Cloud.isEnabled() && Cloud.isAuthenticated() && !state.viewerMode;
+
+    if (adminBadge) adminBadge.style.display = inLiveAdmin ? 'inline-flex' : 'none';
     if (Cloud.isEnabled()) {
-      if (logoutBtn) logoutBtn.style.display = Cloud.isAuthenticated() ? 'inline-flex' : 'none';
+      if (logoutBtn) logoutBtn.style.display = inLiveAdmin ? 'inline-flex' : 'none';
       if (publishBtn) publishBtn.style.display = 'none';
     } else {
       if (logoutBtn) logoutBtn.style.display = 'none';
@@ -712,8 +720,9 @@
     Cloud.loadSession();
 
     if (Cloud.isEnabled()) {
-      // Live GitHub Pages Mode: Followers are Read-Only automatically; Creator logs in with Token!
-      state.viewerMode = !Cloud.isAuthenticated();
+      // Public URL (without ?admin=1) ALWAYS shows exact Read-Only Followers view,
+      // even on Joseph's own browser! Admin Mode activates ONLY with ?admin=1 (or 5 logo taps).
+      state.viewerMode = !(wantsAdmin && Cloud.isAuthenticated());
     } else {
       const configViewer = Boolean(global.JOSEPH_ARTS_CONFIG && global.JOSEPH_ARTS_CONFIG.viewerMode);
       const urlViewer = params.get('modo') === 'seguidores' || params.get('view') === 'public';
@@ -765,6 +774,8 @@
     // If Creator opened ?admin=1 while logged out, show GitHub Token Login automatically
     if (wantsAdmin && !Cloud.isAuthenticated()) {
       openModal('admin-login-modal');
+    } else if (wantsAdmin && Cloud.isAuthenticated()) {
+      showToast('Modo Creador En Vivo activo — puedes subir y editar dibujos.', '👑');
     }
   }
 
