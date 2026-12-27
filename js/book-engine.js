@@ -466,6 +466,8 @@
         } else if (action === 'add-artwork' && !this.viewerMode && this.callbacks.onAddArtwork) {
           this.callbacks.onAddArtwork();
         } else if (action === 'inspect-3d' && this.callbacks.onInspect3D) {
+          const cardEl = trigger.querySelector('.holo-card') || trigger.closest('.holo-card');
+          if (cardEl && cardEl.dataset.justTilted === '1') return;
           this.callbacks.onInspect3D(artId);
         } else if (action === 'toggle-fav' && !this.viewerMode && this.callbacks.onToggleFav) {
           this.callbacks.onToggleFav(artId);
@@ -506,10 +508,14 @@
         }
       });
 
-      // Horizontal Swipe Gesture on book scene (great for phones & touch!)
+      // Horizontal Swipe Gesture on book margins/header/footer (leaves card surface free for finger-tilt!)
       const scene = document.getElementById('book-scene');
       if (scene) {
         scene.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('.holo-card')) {
+            this.swipeStartX = null;
+            return;
+          }
           this.swipeStartX = e.clientX;
           this.swipeStartY = e.clientY;
         });

@@ -1,7 +1,8 @@
 /* ==========================================================================
-   WAIFU HOLO GRIMOIRE — Collectible TCG Holographic & Procreate 3D Metallic
-   Engineered for 100% lossless artwork sharpness AND vivid visibility on
-   BOTH pure-white canvas drawings AND dark-background illustrations.
+   JOSEPH ARTS — Mobile-Optimized 60FPS Holographic & Procreate Metallic Engine
+   Zero SVG feTurbulence static, zero Moiré 1px noise stripes:
+   Silky-smooth 60fps on iPhone, Android, iPad, and Desktop with 100% lossless
+   artwork sharpness on both white-background and dark-background drawings.
    ========================================================================== */
 
 .holo-card {
@@ -22,23 +23,24 @@
   border-radius: 18px;
   transform-style: preserve-3d;
   transform: rotateX(var(--rx)) rotateY(var(--ry));
-  transition: transform 0.14s ease-out, box-shadow 0.25s ease;
+  transition: transform 0.12s ease-out, box-shadow 0.25s ease;
   cursor: pointer;
   overflow: hidden;
   background: #0d0818;
+  touch-action: none;
   box-shadow:
-    0 18px 36px rgba(0, 0, 0, 0.65),
+    0 18px 36px rgba(0, 0, 0, 0.62),
     0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 
 .holo-card.is-resting {
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
 }
 
 .holo-card:hover {
   box-shadow:
-    0 24px 50px rgba(0, 0, 0, 0.78),
-    0 0 28px rgba(245, 201, 107, 0.32),
+    0 24px 50px rgba(0, 0, 0, 0.76),
+    0 0 26px rgba(245, 201, 107, 0.32),
     0 0 0 1px rgba(245, 201, 107, 0.55);
 }
 
@@ -53,8 +55,6 @@
   display: block;
   pointer-events: none;
   z-index: 1;
-  image-rendering: -webkit-optimize-contrast;
-  image-rendering: high-quality;
 }
 
 /* Shared Overlay Layers */
@@ -66,71 +66,50 @@
 }
 
 /* ==========================================================================
-   WHITE-BG & DARK-BG ADAPTIVE HOLOGRAPHIC SHADERS
-   Uses balanced hard-light / multiply foil bands instead of blown-out
-   color-dodge fog so white-canvas drawings stay razor-sharp & vibrant!
+   CLEAN GPU-NATIVE HOLOGRAPHIC SHADERS (Zero Static / Zero Mobile Artifacts)
    ========================================================================== */
 
 /* ---------- 1. PRISM RAINBOW FOIL (Classic Japanese UR / Pokémon TCG) ---------- */
 .holo-card[data-holo="prism"] .holo-foil {
   z-index: 3;
   background-image:
-    repeating-linear-gradient(
+    linear-gradient(
       var(--angle),
-      rgba(255, 72, 165, 0.42) 0%,
-      rgba(245, 198, 62, 0.40) 16%,
-      rgba(48, 214, 175, 0.40) 32%,
-      rgba(66, 162, 255, 0.42) 48%,
-      rgba(164, 88, 255, 0.42) 64%,
-      rgba(255, 72, 165, 0.42) 80%
+      rgba(255, 72, 165, 0.44) 0%,
+      rgba(248, 204, 70, 0.42) 20%,
+      rgba(52, 220, 182, 0.42) 40%,
+      rgba(68, 168, 255, 0.44) 60%,
+      rgba(168, 92, 255, 0.44) 80%,
+      rgba(255, 72, 165, 0.44) 100%
     );
-  background-size: 260% 260%;
+  background-size: 240% 240%;
   background-position: var(--pos-x) var(--pos-y);
   mix-blend-mode: hard-light;
-  opacity: calc(var(--holo-opacity) * 0.55);
+  opacity: calc(var(--holo-opacity) * 0.52);
 }
 
 .holo-card[data-holo="prism"] .holo-sparkle {
   z-index: 4;
   background-image:
-    /* Crisp diagonal foil diffraction lines */
-    repeating-linear-gradient(
-      -45deg,
-      rgba(255, 255, 255, 0.16) 0px,
-      rgba(255, 255, 255, 0.16) 1px,
-      rgba(120, 80, 180, 0.07) 1px,
-      transparent 2px,
-      transparent 6px
-    ),
-    radial-gradient(circle at 20% 28%, rgba(255, 255, 255, 0.95) 0.6px, rgba(255, 110, 200, 0.45) 1.3px, transparent 2px),
-    radial-gradient(circle at 76% 24%, rgba(255, 238, 150, 0.95) 0.7px, rgba(245, 190, 60, 0.45) 1.5px, transparent 2.2px),
-    radial-gradient(circle at 46% 70%, rgba(120, 235, 255, 0.95) 0.6px, rgba(50, 170, 255, 0.45) 1.4px, transparent 2.1px),
-    radial-gradient(circle at 84% 78%, rgba(255, 155, 225, 0.95) 0.7px, rgba(180, 90, 255, 0.45) 1.5px, transparent 2.2px);
-  background-size: 100% 100%, 92px 92px, 114px 114px, 86px 86px, 128px 128px;
-  background-position:
-    center,
-    calc(var(--pos-x) * 0.8) calc(var(--pos-y) * 0.8),
-    calc(var(--pos-x) * -0.6) calc(var(--pos-y) * 0.9),
-    calc(var(--pos-x) * 0.5) calc(var(--pos-y) * -0.5),
-    calc(var(--pos-x) * -0.9) calc(var(--pos-y) * -0.4);
-  mix-blend-mode: normal;
-  opacity: calc(var(--holo-opacity) * 0.72);
+    linear-gradient(
+      calc(var(--angle) + 35deg),
+      transparent 34%,
+      rgba(255, 130, 210, 0.36) 44%,
+      rgba(255, 255, 255, 0.65) 50%,
+      rgba(90, 225, 255, 0.36) 56%,
+      transparent 66%
+    );
+  background-size: 230% 230%;
+  background-position: var(--pos-x) var(--pos-y);
+  mix-blend-mode: hard-light;
+  opacity: calc(var(--holo-opacity) * 0.62);
 }
 
-/* ---------- 2. COSMOS GALAXY (Twinkling Starlight & Nebula Holo) ---------- */
+/* ---------- 2. COSMOS GALAXY (Smooth Nebula & Starlight Holo) ---------- */
 .holo-card[data-holo="galaxy"] .holo-foil {
   z-index: 3;
   background-image:
-    conic-gradient(
-      from var(--angle) at var(--mx) var(--my),
-      rgba(220, 60, 165, 0.42),
-      rgba(108, 52, 210, 0.44),
-      rgba(28, 185, 235, 0.42),
-      rgba(235, 185, 65, 0.36),
-      rgba(220, 60, 165, 0.42)
-    );
-  background-size: 150% 150%;
-  background-position: var(--pos-x) var(--pos-y);
+    radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, 0.42) 0%, rgba(162, 85, 255, 0.38) 28%, rgba(36, 192, 245, 0.34) 56%, rgba(255, 70, 165, 0.28) 85%);
   mix-blend-mode: hard-light;
   opacity: calc(var(--holo-opacity) * 0.54);
 }
@@ -138,38 +117,34 @@
 .holo-card[data-holo="galaxy"] .holo-sparkle {
   z-index: 4;
   background-image:
-    radial-gradient(1.5px 1.5px at 14% 18%, #7b4dff 45%, transparent 100%),
-    radial-gradient(2px 2px at 38% 42%, #00d4ff 45%, transparent 100%),
-    radial-gradient(2px 2px at 66% 26%, #ff4fa3 45%, transparent 100%),
-    radial-gradient(1.8px 1.8px at 84% 58%, #f5b938 50%, transparent 100%),
-    radial-gradient(1.8px 1.8px at 26% 78%, #a66cff 45%, transparent 100%),
-    radial-gradient(2.2px 2.2px at 56% 86%, #ffffff 50%, rgba(110, 80, 255, 0.5) 75%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 90% 15%, #38e8ff 50%, transparent 100%);
-  background-size: 118px 118px, 152px 152px, 134px 134px, 168px 168px, 126px 126px, 160px 160px, 98px 98px;
+    radial-gradient(2.5px 2.5px at 18% 22%, #a882ff 40%, transparent 100%),
+    radial-gradient(3px 3px at 74% 26%, #45e2ff 40%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 42% 58%, #ff79c6 40%, transparent 100%),
+    radial-gradient(3px 3px at 82% 72%, #ffe07d 45%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 26% 80%, #ffffff 45%, transparent 100%);
+  background-size: 140px 140px, 170px 170px, 155px 155px, 185px 185px, 150px 150px;
   background-position:
-    calc(var(--pos-x) * 1.1) calc(var(--pos-y) * 1.1),
-    calc(var(--pos-x) * -0.8) calc(var(--pos-y) * 0.7),
-    calc(var(--pos-x) * 0.6) calc(var(--pos-y) * -0.9),
-    calc(var(--pos-x) * -0.5) calc(var(--pos-y) * -0.6),
-    calc(var(--pos-x) * 0.9) calc(var(--pos-y) * 0.4),
-    calc(var(--pos-x) * -1.1) calc(var(--pos-y) * 0.5),
+    calc(var(--pos-x) * 0.7) calc(var(--pos-y) * 0.7),
+    calc(var(--pos-x) * -0.6) calc(var(--pos-y) * 0.6),
+    calc(var(--pos-x) * 0.5) calc(var(--pos-y) * -0.6),
+    calc(var(--pos-x) * -0.5) calc(var(--pos-y) * -0.5),
     center;
   mix-blend-mode: normal;
   opacity: calc(var(--holo-opacity) * 0.85);
 }
 
-/* ---------- 3. SAKURA GOLD (Imperial Rose-Gold & Silk Metallic Foil) ---------- */
+/* ---------- 3. SAKURA GOLD (Imperial Rose-Gold Silk Foil) ---------- */
 .holo-card[data-holo="sakura-gold"] .holo-foil {
   z-index: 3;
   background-image:
     linear-gradient(
       var(--angle),
-      transparent 8%,
-      rgba(235, 105, 170, 0.44) 26%,
-      rgba(225, 175, 65, 0.52) 44%,
-      rgba(255, 244, 210, 0.62) 51%,
-      rgba(215, 150, 52, 0.50) 59%,
-      rgba(230, 82, 150, 0.42) 76%,
+      transparent 10%,
+      rgba(235, 105, 170, 0.42) 28%,
+      rgba(230, 178, 68, 0.52) 45%,
+      rgba(255, 244, 210, 0.64) 51%,
+      rgba(218, 152, 52, 0.48) 59%,
+      rgba(230, 82, 150, 0.40) 76%,
       transparent 92%
     );
   background-size: 240% 240%;
@@ -181,96 +156,68 @@
 .holo-card[data-holo="sakura-gold"] .holo-sparkle {
   z-index: 4;
   background-image:
-    repeating-linear-gradient(
-      60deg,
-      rgba(215, 165, 62, 0.16) 0px,
-      rgba(215, 165, 62, 0.16) 1px,
-      transparent 1px,
-      transparent 7px
-    ),
-    radial-gradient(circle at 30% 25%, rgba(235, 180, 65, 0.9) 0.8px, transparent 2px),
-    radial-gradient(circle at 72% 60%, rgba(255, 105, 180, 0.85) 0.9px, transparent 2.2px),
-    radial-gradient(circle at 52% 84%, rgba(245, 200, 95, 0.9) 0.7px, transparent 2px);
-  background-size: 100% 100%, 108px 108px, 138px 138px, 96px 96px;
+    radial-gradient(3px 3px at 28% 25%, rgba(245, 195, 78, 0.9) 35%, transparent 100%),
+    radial-gradient(3px 3px at 72% 62%, rgba(255, 115, 185, 0.85) 35%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 50% 82%, rgba(255, 232, 155, 0.9) 35%, transparent 100%);
+  background-size: 150px 150px, 180px 180px, 140px 140px;
   background-position:
-    center,
-    calc(var(--pos-x) * 0.7) calc(var(--pos-y) * 0.8),
-    calc(var(--pos-x) * -0.6) calc(var(--pos-y) * 0.5),
-    calc(var(--pos-x) * 0.5) calc(var(--pos-y) * -0.7);
+    calc(var(--pos-x) * 0.6) calc(var(--pos-y) * 0.6),
+    calc(var(--pos-x) * -0.5) calc(var(--pos-y) * 0.5),
+    calc(var(--pos-x) * 0.4) calc(var(--pos-y) * -0.6);
   mix-blend-mode: normal;
-  opacity: calc(var(--holo-opacity) * 0.75);
+  opacity: calc(var(--holo-opacity) * 0.78);
 }
 
-/* ---------- 4. CYBER PLASMA (Electric Cyan/Magenta Scan Diffraction) ---------- */
+/* ---------- 4. CYBER PLASMA (Smooth Electric Cyan/Magenta Prism) ---------- */
 .holo-card[data-holo="cyber"] .holo-foil {
   z-index: 3;
   background-image:
-    repeating-linear-gradient(
+    linear-gradient(
       var(--angle),
-      rgba(0, 195, 235, 0.44) 0%,
-      rgba(128, 65, 235, 0.40) 20%,
-      rgba(240, 42, 165, 0.44) 40%,
-      rgba(0, 195, 235, 0.44) 60%
-    ),
-    repeating-linear-gradient(
-      0deg,
-      rgba(0, 185, 230, 0.10) 0px,
-      rgba(0, 185, 230, 0.10) 1px,
-      transparent 1px,
-      transparent 4px
+      rgba(0, 195, 238, 0.46) 0%,
+      rgba(128, 65, 238, 0.40) 32%,
+      rgba(242, 42, 168, 0.46) 66%,
+      rgba(0, 195, 238, 0.46) 100%
     );
-  background-size: 250% 250%, 100% 100%;
-  background-position: var(--pos-x) var(--pos-y), center;
+  background-size: 240% 240%;
+  background-position: var(--pos-x) var(--pos-y);
   mix-blend-mode: hard-light;
-  opacity: calc(var(--holo-opacity) * 0.55);
+  opacity: calc(var(--holo-opacity) * 0.54);
 }
 
 .holo-card[data-holo="cyber"] .holo-sparkle {
   z-index: 4;
   background-image:
     linear-gradient(
-      calc(var(--angle) + 90deg),
-      transparent 40%,
-      rgba(0, 210, 245, 0.48) 48%,
-      rgba(255, 255, 255, 0.62) 50%,
-      rgba(245, 40, 175, 0.48) 52%,
-      transparent 60%
+      calc(var(--angle) + 85deg),
+      transparent 38%,
+      rgba(0, 212, 248, 0.48) 47%,
+      rgba(255, 255, 255, 0.66) 50%,
+      rgba(245, 42, 178, 0.48) 53%,
+      transparent 62%
     );
   background-size: 220% 220%;
   background-position: var(--pos-x) var(--pos-y);
   mix-blend-mode: hard-light;
-  opacity: calc(var(--holo-opacity) * 0.65);
+  opacity: calc(var(--holo-opacity) * 0.64);
 }
 
-/* ---------- 5. SECRET RARE ETCH (Micro-Textured Foil Grain + Diamond Glint) ---------- */
+/* ---------- 5. SECRET RARE ETCH (Smooth Diamond Gold Sheen) ---------- */
 .holo-card[data-holo="secret-etch"] .holo-foil {
   z-index: 3;
   background-image:
-    repeating-linear-gradient(
-      45deg,
-      rgba(215, 165, 58, 0.30) 0px,
-      rgba(255, 255, 255, 0.35) 1.5px,
-      rgba(225, 85, 175, 0.28) 3px,
-      rgba(45, 195, 235, 0.28) 4.5px,
-      transparent 7px
-    ),
-    repeating-linear-gradient(
-      -45deg,
-      rgba(90, 75, 110, 0.12) 0px,
-      transparent 1.5px,
-      transparent 6px
-    ),
     linear-gradient(
       var(--angle),
-      rgba(225, 175, 65, 0.42),
-      rgba(255, 255, 255, 0.45),
-      rgba(175, 95, 240, 0.40),
-      rgba(55, 200, 240, 0.40)
+      rgba(225, 175, 65, 0.44) 0%,
+      rgba(255, 248, 215, 0.56) 28%,
+      rgba(175, 95, 240, 0.38) 54%,
+      rgba(55, 200, 240, 0.42) 78%,
+      rgba(225, 175, 65, 0.44) 100%
     );
-  background-size: 14px 14px, 14px 14px, 260% 260%;
-  background-position: 0 0, 0 0, var(--pos-x) var(--pos-y);
+  background-size: 240% 240%;
+  background-position: var(--pos-x) var(--pos-y);
   mix-blend-mode: hard-light;
-  opacity: calc(var(--holo-opacity) * 0.56);
+  opacity: calc(var(--holo-opacity) * 0.54);
 }
 
 .holo-card[data-holo="secret-etch"] .holo-sparkle {
@@ -278,135 +225,112 @@
   background-image:
     linear-gradient(
       var(--angle),
-      transparent 42%,
-      rgba(245, 201, 107, 0.55) 49%,
-      rgba(255, 255, 255, 0.75) 50%,
-      rgba(245, 201, 107, 0.55) 51%,
-      transparent 58%
+      transparent 40%,
+      rgba(245, 201, 107, 0.58) 48%,
+      rgba(255, 255, 255, 0.78) 50%,
+      rgba(245, 201, 107, 0.58) 52%,
+      transparent 60%
     );
   background-size: 240% 240%;
   background-position: var(--pos-x) var(--pos-y);
   mix-blend-mode: hard-light;
-  opacity: calc(var(--holo-opacity) * 0.65);
+  opacity: calc(var(--holo-opacity) * 0.68);
 }
 
-/* ---------- 6. OBSIDIAN CRYSTAL (Amethyst & Aurora Refraction Shards) ---------- */
+/* ---------- 6. OBSIDIAN CRYSTAL (Amethyst & Aurora Shards) ---------- */
 .holo-card[data-holo="obsidian"] .holo-foil {
   z-index: 3;
   background-image:
-    conic-gradient(
-      from var(--angle) at var(--mx) var(--my),
-      rgba(140, 58, 235, 0.46),
-      rgba(55, 32, 95, 0.22),
-      rgba(235, 45, 128, 0.46),
-      rgba(42, 28, 82, 0.22),
-      rgba(35, 195, 235, 0.44),
-      rgba(140, 58, 235, 0.46)
-    ),
-    repeating-linear-gradient(
-      115deg,
-      rgba(120, 95, 175, 0.14) 0px,
-      transparent 1.5px,
-      transparent 10px
+    linear-gradient(
+      var(--angle),
+      rgba(138, 56, 235, 0.46) 0%,
+      rgba(45, 24, 86, 0.28) 28%,
+      rgba(235, 45, 128, 0.46) 54%,
+      rgba(35, 195, 235, 0.44) 82%,
+      rgba(138, 56, 235, 0.46) 100%
     );
-  background-size: 160% 160%, 100% 100%;
-  background-position: var(--pos-x) var(--pos-y), center;
+  background-size: 220% 220%;
+  background-position: var(--pos-x) var(--pos-y);
   mix-blend-mode: hard-light;
-  opacity: calc(var(--holo-opacity) * 0.56);
+  opacity: calc(var(--holo-opacity) * 0.54);
 }
 
 .holo-card[data-holo="obsidian"] .holo-sparkle {
   z-index: 4;
   background-image:
-    radial-gradient(1.8px 1.8px at 22% 28%, #ff4fa3 50%, transparent 100%),
-    radial-gradient(1.8px 1.8px at 78% 36%, #00d4ff 50%, transparent 100%),
-    radial-gradient(2px 2px at 50% 72%, #b07cff 50%, transparent 100%);
-  background-size: 118px 118px, 138px 138px, 156px 156px;
+    radial-gradient(2.5px 2.5px at 22% 28%, #ff4fa3 45%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 78% 36%, #00d4ff 45%, transparent 100%),
+    radial-gradient(3px 3px at 50% 72%, #b07cff 45%, transparent 100%);
+  background-size: 145px 145px, 165px 165px, 175px 175px;
   background-position:
-    calc(var(--pos-x) * 0.8) calc(var(--pos-y) * -0.7),
-    calc(var(--pos-x) * -0.9) calc(var(--pos-y) * 0.6),
-    calc(var(--pos-x) * 0.5) calc(var(--pos-y) * 0.9);
+    calc(var(--pos-x) * 0.6) calc(var(--pos-y) * -0.6),
+    calc(var(--pos-x) * -0.7) calc(var(--pos-y) * 0.5),
+    calc(var(--pos-x) * 0.4) calc(var(--pos-y) * 0.7);
   mix-blend-mode: normal;
-  opacity: calc(var(--holo-opacity) * 0.85);
+  opacity: calc(var(--holo-opacity) * 0.84);
 }
 
-/* ---------- 7. PROCREATE 3D METALLIC (Realistic Metallic Ink & Foil Paper Reflection) ----------
-   Inspired by Procreate's viral 3D Metallic Foil effect: crisp moving studio-window
-   mirror reflection + fine metallic foil micro-grain + color-preserving liquid chrome/gold! */
+/* ==========================================================================
+   7. PROCREATE 3D METALLIC — TRUE LIQUID CHROME / BRUSHED SILVER-GOLD METAL
+   Completely distinct from rainbow holo: ZERO rainbow colors, ZERO glitter,
+   ZERO TV-static noise! Uses multiply metallic environment shading + a bright
+   curving mirror-light reflection sweep like real physical metallic ink/foil.
+   ========================================================================== */
 .holo-card[data-holo="procreate-metal"] .holo-foil {
   z-index: 3;
+  /* Metallic plate environment shading (turns white into brushed platinum & colors into anodized metal!) */
   background-image:
-    /* Fine metallic foil / cardstock micro-bump grain (gives physical foil-on-paper realism!) */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' seed='11' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23ffffff' surfaceScale='1.6' diffuseConstant='1.15'%3E%3CfeDistantLight azimuth='45' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='0.28'/%3E%3C/svg%3E"),
-    /* Realistic mirror-foil HDRI reflection bands (deep metallic shadow -> molten chrome/gold -> crisp studio light) */
     linear-gradient(
       var(--angle),
-      rgba(26, 32, 46, 0.56) 0%,
-      rgba(130, 146, 174, 0.34) 16%,
-      rgba(255, 248, 232, 0.88) 28%,
-      rgba(220, 188, 128, 0.55) 35%,
-      rgba(28, 34, 48, 0.62) 45%,
-      rgba(218, 232, 252, 0.68) 54%,
-      rgba(255, 255, 255, 0.94) 59%,
-      rgba(72, 86, 114, 0.50) 69%,
-      rgba(235, 206, 150, 0.56) 80%,
-      rgba(24, 30, 44, 0.56) 92%,
-      rgba(205, 220, 242, 0.44) 100%
+      #6a7486 0%,
+      #aeb8c8 16%,
+      #ffffff 31%,
+      #586375 44%,
+      #c6d0df 55%,
+      #ffffff 63%,
+      #7c8698 76%,
+      #e6dbc4 88%,
+      #6b7588 100%
     );
-  background-size: 220px 220px, 280% 280%;
-  background-position: 0 0, var(--pos-x) var(--pos-y);
-  mix-blend-mode: hard-light;
-  opacity: calc(clamp(0.38, var(--hyp), 1) * var(--holo-intensity) * 0.68);
+  background-size: 260% 260%;
+  background-position: var(--pos-x) var(--pos-y);
+  mix-blend-mode: multiply;
+  opacity: calc(clamp(0.42, var(--hyp), 0.92) * var(--holo-intensity) * 0.72);
 }
 
 .holo-card[data-holo="procreate-metal"] .holo-sparkle {
   z-index: 4;
+  /* Blinding smooth mirror-chrome studio reflection rolling across the metal */
   background-image:
-    /* Ultra-crisp moving studio-window reflection blade (Procreate light sweep!) */
     linear-gradient(
-      calc(var(--angle) - 8deg),
-      transparent 35%,
-      rgba(255, 236, 192, 0.28) 43%,
-      rgba(255, 255, 255, 0.94) 48.5%,
-      rgba(255, 250, 236, 0.96) 50.5%,
-      rgba(190, 212, 245, 0.44) 53.5%,
-      rgba(38, 48, 68, 0.28) 58%,
-      transparent 65%
-    ),
-    /* Metallic ink micro-flakes catching the light */
-    radial-gradient(1px 1px at 18% 24%, rgba(255, 255, 255, 0.95) 50%, transparent 100%),
-    radial-gradient(1.2px 1.2px at 62% 38%, rgba(255, 232, 170, 0.92) 50%, transparent 100%),
-    radial-gradient(1px 1px at 42% 74%, rgba(220, 238, 255, 0.92) 50%, transparent 100%),
-    radial-gradient(1.2px 1.2px at 84% 66%, rgba(255, 255, 255, 0.95) 50%, transparent 100%);
-  background-size: 260% 260%, 72px 72px, 88px 88px, 64px 64px, 96px 96px;
-  background-position:
-    var(--pos-x) var(--pos-y),
-    calc(var(--pos-x) * 0.6) calc(var(--pos-y) * 0.6),
-    calc(var(--pos-x) * -0.5) calc(var(--pos-y) * 0.7),
-    calc(var(--pos-x) * 0.4) calc(var(--pos-y) * -0.5),
-    calc(var(--pos-x) * -0.7) calc(var(--pos-y) * -0.4);
-  mix-blend-mode: hard-light;
-  opacity: calc(clamp(0.35, var(--hyp), 1) * var(--holo-intensity) * 0.78);
-}
-
-.holo-card[data-holo="procreate-metal"] .holo-glare {
-  background:
-    /* Secondary glossy foil highlight sweeping across the angled sheet */
-    linear-gradient(
-      calc(var(--angle) + 18deg),
-      transparent 30%,
-      rgba(255, 252, 240, 0.44) 48%,
-      rgba(255, 255, 255, 0.68) 50%,
-      rgba(205, 224, 255, 0.24) 54%,
+      calc(var(--angle) - 10deg),
+      transparent 28%,
+      rgba(255, 255, 255, 0.22) 40%,
+      rgba(255, 255, 255, 0.96) 49%,
+      rgba(255, 248, 228, 0.98) 51%,
+      rgba(215, 228, 248, 0.28) 58%,
       transparent 70%
     );
   background-size: 250% 250%;
   background-position: var(--pos-x) var(--pos-y);
-  mix-blend-mode: overlay;
-  opacity: calc(clamp(0.32, var(--hyp), 1) * var(--holo-intensity) * 0.85);
+  mix-blend-mode: screen;
+  opacity: calc(clamp(0.38, var(--hyp), 1) * var(--holo-intensity) * 0.88);
 }
 
-/* ---------- Crisp Glossy Card Glare Layer (No Milky/Blurry Fog!) ---------- */
+.holo-card[data-holo="procreate-metal"] .holo-glare {
+  z-index: 5;
+  /* Sculpted curved specular metallic hotspot following finger / cursor / 360° angle */
+  background: radial-gradient(
+    ellipse 62% 48% at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(235, 240, 250, 0.28) 32%,
+    rgba(16, 22, 34, 0.34) 88%
+  );
+  mix-blend-mode: overlay;
+  opacity: calc(clamp(0.35, var(--hyp), 1) * var(--holo-intensity) * 0.92);
+}
+
+/* ---------- Crisp Glossy Card Glare Layer ---------- */
 .holo-glare {
   z-index: 5;
   background: linear-gradient(
@@ -513,7 +437,6 @@
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.12em;
-  backdrop-filter: blur(8px);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
 }
@@ -552,13 +475,12 @@
 .card-serial-pill {
   padding: 3px 9px;
   border-radius: 999px;
-  background: rgba(10, 6, 22, 0.72);
+  background: rgba(10, 6, 22, 0.78);
   border: 1px solid rgba(245, 201, 107, 0.45);
   color: #ffe3a8;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.12em;
-  backdrop-filter: blur(6px);
 }
 
 /* Bottom Card Nameplate Overlay */
@@ -615,7 +537,6 @@
   font-size: 11px;
   letter-spacing: 2px;
   color: var(--accent-gold);
-  filter: drop-shadow(0 0 6px rgba(245, 201, 107, 0.7));
 }
 
 .card-brand-stamp {
@@ -634,5 +555,4 @@
   width: 16px;
   height: 16px;
   object-fit: contain;
-  filter: drop-shadow(0 0 4px rgba(245, 201, 107, 0.65));
 }

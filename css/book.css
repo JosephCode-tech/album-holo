@@ -289,35 +289,39 @@ body[data-theme="royal-obsidian"] .sheet-face.cover-front {
     linear-gradient(155deg, #201c2b 0%, #110f17 55%, #07060a 100%);
 }
 
-/* 24K Crinkled Hammered Gold-Leaf Texture & Leather Relief (Zero Rainbow Holo!) */
+/* 24K Hammered Gold-Leaf Embossed Sheen (Pure GPU gradients — Zero Mobile Static!) */
 .cover-foil-shimmer {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background-image:
-    /* Procedural crinkled gold-leaf relief texture via SVG fractal noise lighting */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.065' numOctaves='5' seed='7' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23ffd972' surfaceScale='3.2' diffuseConstant='1.25'%3E%3CfeDistantLight azimuth='45' elevation='52'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
-    /* Pure warm 24K molten gold light glaze (no pink/cyan/rainbow!) */
+    /* Hammered gold-leaf facets */
     linear-gradient(
-      132deg,
+      135deg,
       rgba(130, 82, 10, 0.14) 0%,
-      transparent 28%,
-      rgba(255, 212, 92, 0.22) 45%,
-      rgba(255, 242, 186, 0.28) 50%,
-      rgba(218, 152, 26, 0.18) 56%,
-      transparent 74%,
+      transparent 22%,
+      rgba(255, 214, 96, 0.24) 40%,
+      rgba(255, 244, 192, 0.34) 48%,
+      rgba(202, 138, 22, 0.20) 56%,
+      transparent 72%,
       rgba(120, 74, 8, 0.16) 100%
+    ),
+    linear-gradient(
+      45deg,
+      transparent 20%,
+      rgba(240, 184, 58, 0.10) 48%,
+      rgba(255, 236, 168, 0.14) 52%,
+      transparent 78%
     );
-  background-size: 260px 260px, 240% 240%;
-  background-blend-mode: soft-light, normal;
+  background-size: 240% 240%, 180% 180%;
   mix-blend-mode: soft-light;
-  opacity: 0.72;
+  opacity: 0.78;
   animation: coverGoldGlint 9s ease-in-out infinite;
 }
 
 @keyframes coverGoldGlint {
-  0%, 100% { background-position: 0 0, 15% 15%; }
-  50% { background-position: 0 0, 85% 85%; }
+  0%, 100% { background-position: 15% 15%, 0% 0%; }
+  50% { background-position: 85% 85%, 100% 100%; }
 }
 
 .cover-content {
@@ -338,7 +342,7 @@ body[data-theme="royal-obsidian"] .sheet-face.cover-front {
   pointer-events: auto;
 }
 
-/* Embossed 24K Crinkled Gold-Leaf Border Frame */
+/* Embossed 24K Gold-Leaf Border Frame */
 .cover-ornament-frame {
   position: absolute;
   inset: 14px;
@@ -364,9 +368,7 @@ body[data-theme="royal-obsidian"] .sheet-face.cover-front {
   padding: 6px 16px;
   border-radius: 999px;
   border: 1.5px solid #eab43c;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.1' numOctaves='4'/%3E%3CfeDiffuseLighting lighting-color='%23ffd86b' surfaceScale='2.4'%3E%3CfeDistantLight azimuth='40' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.18'/%3E%3C/svg%3E"),
-    linear-gradient(135deg, rgba(212, 148, 24, 0.28), rgba(118, 76, 10, 0.34));
+  background: linear-gradient(135deg, rgba(212, 148, 24, 0.32), rgba(118, 76, 10, 0.38));
   font-family: var(--font-jp);
   font-size: 10px;
   font-weight: 700;
@@ -462,9 +464,7 @@ body[data-theme="royal-obsidian"] .sheet-face.cover-front {
   gap: 4px;
   padding: 11px 24px;
   border-radius: 12px;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.09' numOctaves='4' seed='3'/%3E%3CfeDiffuseLighting lighting-color='%23ffd96a' surfaceScale='2.8'%3E%3CfeDistantLight azimuth='45' elevation='52'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.14'/%3E%3C/svg%3E"),
-    linear-gradient(155deg, rgba(16, 26, 48, 0.82), rgba(8, 14, 28, 0.92));
+  background: linear-gradient(155deg, rgba(18, 30, 56, 0.86), rgba(8, 14, 28, 0.94));
   border: 1.5px solid #e5ae38;
   box-shadow:
     0 6px 18px rgba(0, 0, 0, 0.65),

@@ -78,8 +78,8 @@
     }
 
     _loop() {
-      this.ctx.clearRect(0, 0, this.w, this.h);
-      if (this.enabled) {
+      if (this.enabled && !(global.WaifuAlbum.Studio3D && global.WaifuAlbum.Studio3D.isOpen)) {
+        this.ctx.clearRect(0, 0, this.w, this.h);
         for (const p of this.particles) {
           p.x += p.vx + Math.sin(p.y * 0.012) * 0.28;
           p.y += p.vy;

@@ -165,12 +165,61 @@
       cardEl.style.setProperty('--hyp', '0.35');
     };
 
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let didTouchGlide = false;
+
     cardEl.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return; // Handled smoothly by touch events below
       updateFromPointer(e.clientX, e.clientY);
     });
 
     cardEl.addEventListener('pointerleave', resetTilt);
     cardEl.addEventListener('pointercancel', resetTilt);
+
+    // Mobile & Tablet Finger-Glide 3D Tilt + Holographic/Metallic Light Sweep!
+    cardEl.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length !== 1) return;
+        const t = e.touches[0];
+        touchStartX = t.clientX;
+        touchStartY = t.clientY;
+        didTouchGlide = false;
+        cardEl.dataset.justTilted = '0';
+        updateFromPointer(t.clientX, t.clientY);
+      },
+      { passive: true }
+    );
+
+    cardEl.addEventListener(
+      'touchmove',
+      (e) => {
+        if (e.touches.length !== 1) return;
+        const t = e.touches[0];
+        const dist = Math.hypot(t.clientX - touchStartX, t.clientY - touchStartY);
+        if (dist > 8) {
+          didTouchGlide = true;
+          cardEl.dataset.justTilted = '1';
+        }
+        e.preventDefault();
+        updateFromPointer(t.clientX, t.clientY);
+      },
+      { passive: false }
+    );
+
+    const endTouch = () => {
+      resetTilt();
+      if (didTouchGlide) {
+        cardEl.dataset.justTilted = '1';
+        setTimeout(() => {
+          cardEl.dataset.justTilted = '0';
+        }, 260);
+      }
+    };
+
+    cardEl.addEventListener('touchend', endTouch, { passive: true });
+    cardEl.addEventListener('touchcancel', endTouch, { passive: true });
   }
 
   function bindAllHoloCards(root = document) {

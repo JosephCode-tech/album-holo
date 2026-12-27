@@ -83,6 +83,11 @@
       rarityBadge.textContent = artwork.rarity || 'UR';
 
       // Render Front Collectible Card
+      this._frontCardEl = null;
+      this._lastAppliedZoom = 0;
+      this._lastDispY = null;
+      this._lastDispX = null;
+      this._lastDispZoom = null;
       this.frontContainer.innerHTML = Holo.createHoloCardHTML(artwork, index, 'studio3d-card');
 
       // Dynamically adapt 3D card slab dimensions to the exact shape of the drawing's canvas!
@@ -370,26 +375,28 @@
       }
 
       // Smooth spring interpolation
-      const lerp = 0.14;
+      const lerp = 0.16;
       this.rotX += (this.targetRotX - this.rotX) * lerp;
       this.rotY += (this.targetRotY - this.rotY) * lerp;
-      this.zoom += (this.targetZoom - this.zoom) * 0.16;
-      this.panX += (this.targetPanX - this.panX) * 0.16;
-      this.panY += (this.targetPanY - this.panY) * 0.16;
+      this.zoom += (this.targetZoom - this.zoom) * 0.18;
+      this.panX += (this.targetPanX - this.panX) * 0.18;
+      this.panY += (this.targetPanY - this.panY) * 0.18;
 
-      // Apply native-resolution card sizing on zoom (prevents browser bitmap upscaling blur!)
-      if (this.baseCardW && this.baseCardH) {
+      // CRITICAL 60FPS MOBILE OPTIMIZATION:
+      // Only resize layout box when zoom ACTUALLY changes — ZERO reflows during 360° spinning!
+      if (this.baseCardW && this.baseCardH && Math.abs(this.zoom - (this._lastAppliedZoom || 0)) > 0.004) {
+        this._lastAppliedZoom = this.zoom;
         this.rigEl.style.setProperty('--card-w', `${(this.baseCardW * this.zoom).toFixed(1)}px`);
         this.rigEl.style.setProperty('--card-h', `${(this.baseCardH * this.zoom).toFixed(1)}px`);
       }
 
-      // Apply 3D transforms (pure translate3d without blurry bitmap scale)
+      // Apply pure GPU 3D transforms
       this.zoomPanEl.style.transform =
         `translate3d(${this.panX.toFixed(1)}px, ${this.panY.toFixed(1)}px, 0)`;
       this.rigEl.style.transform =
         `rotateX(${this.rotX.toFixed(2)}deg) rotateY(${this.rotY.toFixed(2)}deg)`;
 
-      // Map real 3D viewing angle directly into Holographic Foil shader uniforms!
+      // Map real 3D viewing angle directly into Holographic / Procreate Metallic shader uniforms!
       const radY = (this.rotY * Math.PI) / 180;
       const radX = (this.rotX * Math.PI) / 180;
       const mx = 50 + Math.sin(radY) * 48;
@@ -399,7 +406,8 @@
       const angle = 125 + this.rotY * 0.85 + this.rotX * 0.6;
       const hyp = Math.min(1, 0.38 + Math.abs(Math.sin(radY)) * 0.55 + Math.abs(Math.sin(radX)) * 0.35);
 
-      const frontCard = this.frontContainer.querySelector('.holo-card');
+      const frontCard = this._frontCardEl || this.frontContainer.querySelector('.holo-card');
+      this._frontCardEl = frontCard;
       if (frontCard) {
         frontCard.style.setProperty('--mx', `${mx.toFixed(1)}%`);
         frontCard.style.setProperty('--my', `${my.toFixed(1)}%`);
@@ -415,11 +423,19 @@
         this.backEl.style.setProperty('--angle', `${angle.toFixed(1)}deg`);
       }
 
-      // Live Telemetry HUD
+      // Live Telemetry HUD (only touch DOM when rounded values change)
       const dispY = Math.round(((this.rotY % 360) + 360) % 360);
       const dispX = Math.round(((this.rotX % 360) + 360) % 360);
-      document.getElementById('studio3d-angle-readout').textContent = `360° · Y:${dispY}° X:${dispX}°`;
-      document.getElementById('studio3d-zoom-readout').textContent = `${Math.round(this.zoom * 100)}%`;
+      const dispZoom = Math.round(this.zoom * 100);
+      if (dispY !== this._lastDispY || dispX !== this._lastDispX) {
+        this._lastDispY = dispY;
+        this._lastDispX = dispX;
+        document.getElementById('studio3d-angle-readout').textContent = `360° · Y:${dispY}° X:${dispX}°`;
+      }
+      if (dispZoom !== this._lastDispZoom) {
+        this._lastDispZoom = dispZoom;
+        document.getElementById('studio3d-zoom-readout').textContent = `${dispZoom}%`;
+      }
 
       this.rafId = requestAnimationFrame(() => this._animate());
     }

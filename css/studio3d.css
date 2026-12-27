@@ -13,10 +13,9 @@
   justify-content: space-between;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.28s ease;
   background:
-    radial-gradient(circle at 50% 45%, rgba(255, 79, 163, 0.22) 0%, rgba(16, 9, 32, 0.94) 55%, #05030b 100%);
-  backdrop-filter: blur(22px);
+    radial-gradient(circle at 50% 45%, rgba(255, 79, 163, 0.20) 0%, #120924 55%, #05030b 100%);
 }
 
 .studio3d-overlay.open {
@@ -24,26 +23,26 @@
   pointer-events: auto;
 }
 
-/* Studio Lighting Environment Presets */
+/* Studio Lighting Environment Presets (Zero fullscreen blur for 60fps mobile GPU!) */
 .studio3d-overlay[data-light="sakura"] {
   background:
-    radial-gradient(circle at 50% 45%, rgba(255, 79, 163, 0.24) 0%, rgba(26, 10, 42, 0.95) 55%, #07030e 100%);
+    radial-gradient(circle at 50% 45%, rgba(255, 79, 163, 0.22) 0%, #180a29 55%, #07030e 100%);
 }
 
 .studio3d-overlay[data-light="cyber"] {
   background:
-    radial-gradient(circle at 38% 40%, rgba(56, 232, 255, 0.22) 0%, transparent 48%),
-    radial-gradient(circle at 65% 58%, rgba(255, 40, 180, 0.22) 0%, rgba(8, 12, 32, 0.96) 55%, #03050d 100%);
+    radial-gradient(circle at 38% 40%, rgba(56, 232, 255, 0.20) 0%, transparent 48%),
+    radial-gradient(circle at 65% 58%, rgba(255, 40, 180, 0.20) 0%, #080c20 55%, #03050d 100%);
 }
 
 .studio3d-overlay[data-light="gold"] {
   background:
-    radial-gradient(circle at 50% 42%, rgba(245, 201, 107, 0.22) 0%, rgba(26, 18, 10, 0.96) 55%, #080604 100%);
+    radial-gradient(circle at 50% 42%, rgba(245, 201, 107, 0.22) 0%, #1a120a 55%, #080604 100%);
 }
 
 .studio3d-overlay[data-light="moon"] {
   background:
-    radial-gradient(circle at 50% 40%, rgba(145, 165, 255, 0.22) 0%, rgba(10, 14, 34, 0.96) 55%, #04060f 100%);
+    radial-gradient(circle at 50% 40%, rgba(145, 165, 255, 0.20) 0%, #0a0e22 55%, #04060f 100%);
 }
 
 /* Top Studio Header */
@@ -430,6 +429,13 @@
     gap: 6px;
     padding: 8px 10px;
     border-radius: 16px;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(13, 9, 26, 0.96);
+  }
+  .card3d-back-sigil,
+  .card3d-back-logo {
+    filter: none;
   }
   .studio-slider-group input[type="range"] {
     width: 68px;
