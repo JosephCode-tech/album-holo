@@ -93,16 +93,18 @@
       // Dynamically adapt 3D card slab dimensions to the exact shape of the drawing's canvas!
       this.baseCardW = 350;
       this.baseCardH = 490;
+      this.rigEl.style.setProperty('--card-w', `${this.baseCardW}px`);
+      this.rigEl.style.setProperty('--card-h', `${this.baseCardH}px`);
       const artImg = this.frontContainer.querySelector('.holo-art');
       const apply3DCardShape = () => {
         if (!artImg || !artImg.naturalWidth || !artImg.naturalHeight) return;
-        const maxW = Math.min(620, window.innerWidth * 0.78);
-        const maxH = Math.min(520, window.innerHeight * 0.62);
+        const maxW = Math.min(540, window.innerWidth * 0.78);
+        const maxH = Math.min(480, window.innerHeight * 0.62);
         const box = Holo.computeFittedBox(artImg.naturalWidth, artImg.naturalHeight, maxW, maxH);
         this.baseCardW = box.width;
         this.baseCardH = box.height;
-        this.rigEl.style.setProperty('--card-w', `${(this.baseCardW * this.zoom).toFixed(1)}px`);
-        this.rigEl.style.setProperty('--card-h', `${(this.baseCardH * this.zoom).toFixed(1)}px`);
+        this.rigEl.style.setProperty('--card-w', `${this.baseCardW.toFixed(1)}px`);
+        this.rigEl.style.setProperty('--card-h', `${this.baseCardH.toFixed(1)}px`);
       };
       if (artImg) {
         if (artImg.complete && artImg.naturalWidth > 0) apply3DCardShape();
@@ -382,17 +384,9 @@
       this.panX += (this.targetPanX - this.panX) * 0.18;
       this.panY += (this.targetPanY - this.panY) * 0.18;
 
-      // CRITICAL 60FPS MOBILE OPTIMIZATION:
-      // Only resize layout box when zoom ACTUALLY changes — ZERO reflows during 360° spinning!
-      if (this.baseCardW && this.baseCardH && Math.abs(this.zoom - (this._lastAppliedZoom || 0)) > 0.004) {
-        this._lastAppliedZoom = this.zoom;
-        this.rigEl.style.setProperty('--card-w', `${(this.baseCardW * this.zoom).toFixed(1)}px`);
-        this.rigEl.style.setProperty('--card-h', `${(this.baseCardH * this.zoom).toFixed(1)}px`);
-      }
-
-      // Apply pure GPU 3D transforms
+      // Apply pure GPU 3D transforms (ZERO layout reflow & ZERO mobile GPU texture overflow on zoom!)
       this.zoomPanEl.style.transform =
-        `translate3d(${this.panX.toFixed(1)}px, ${this.panY.toFixed(1)}px, 0)`;
+        `translate3d(${this.panX.toFixed(1)}px, ${this.panY.toFixed(1)}px, 0) scale(${this.zoom.toFixed(4)})`;
       this.rigEl.style.transform =
         `rotateX(${this.rotX.toFixed(2)}deg) rotateY(${this.rotY.toFixed(2)}deg)`;
 

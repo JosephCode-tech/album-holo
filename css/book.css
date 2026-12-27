@@ -62,22 +62,23 @@
   right: 48%;
 }
 
-/* Visible paper thickness edge stacks on left & right of open book */
+/* Visible paper thickness edge stacks on left & right of open book (Smooth GPU gradient, well behind pages) */
 .book-stack-left,
 .book-stack-right {
   position: absolute;
   top: 6px;
   bottom: 6px;
-  width: 12px;
+  width: 11px;
   pointer-events: none;
   z-index: 1;
   transition: opacity 0.5s ease, width 0.4s ease;
-  background: repeating-linear-gradient(
+  background: linear-gradient(
     90deg,
-    #2d2240 0px,
-    #1c1429 1.5px,
-    #f5c96b 2px,
-    #251a36 3px
+    #1c1429 0%,
+    #3b2a52 35%,
+    #d4a23c 55%,
+    #251a36 80%,
+    #120c1d 100%
   );
   box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.7);
 }
@@ -85,13 +86,13 @@
 .book-stack-left {
   left: -10px;
   border-radius: 6px 0 0 6px;
-  transform: translateZ(-2px);
+  transform: translateZ(-18px);
 }
 
 .book-stack-right {
   right: -10px;
   border-radius: 0 6px 6px 0;
-  transform: translateZ(-2px);
+  transform: translateZ(-18px);
 }
 
 .book-wrapper.state-closed-front .book-stack-left,
@@ -108,7 +109,7 @@
   width: 20px;
   background: linear-gradient(90deg, #0b0616, #2d1b46 35%, #f5c96b 50%, #2d1b46 65%, #0b0616);
   border-radius: 6px;
-  transform: translateZ(-8px);
+  transform: translateZ(-18px);
   box-shadow: 0 0 24px rgba(0, 0, 0, 0.9);
   pointer-events: none;
 }
@@ -161,6 +162,8 @@
   inset: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  transform-style: flat;
+  isolation: isolate;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -289,39 +292,30 @@ body[data-theme="royal-obsidian"] .sheet-face.cover-front {
     linear-gradient(155deg, #201c2b 0%, #110f17 55%, #07060a 100%);
 }
 
-/* 24K Hammered Gold-Leaf Embossed Sheen (Pure GPU gradients — Zero Mobile Static!) */
+/* 24K Hammered Gold-Leaf Embossed Sheen (Pure GPU Normal Blend — Zero Mobile Golden Flashes!) */
 .cover-foil-shimmer {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background-image:
-    /* Hammered gold-leaf facets */
     linear-gradient(
       135deg,
-      rgba(130, 82, 10, 0.14) 0%,
-      transparent 22%,
-      rgba(255, 214, 96, 0.24) 40%,
-      rgba(255, 244, 192, 0.34) 48%,
-      rgba(202, 138, 22, 0.20) 56%,
-      transparent 72%,
-      rgba(120, 74, 8, 0.16) 100%
-    ),
-    linear-gradient(
-      45deg,
-      transparent 20%,
-      rgba(240, 184, 58, 0.10) 48%,
-      rgba(255, 236, 168, 0.14) 52%,
-      transparent 78%
+      rgba(255, 214, 96, 0.04) 0%,
+      transparent 28%,
+      rgba(255, 224, 128, 0.14) 46%,
+      rgba(255, 244, 198, 0.18) 50%,
+      rgba(218, 154, 34, 0.10) 56%,
+      transparent 74%,
+      rgba(165, 110, 18, 0.06) 100%
     );
-  background-size: 240% 240%, 180% 180%;
-  mix-blend-mode: soft-light;
-  opacity: 0.78;
-  animation: coverGoldGlint 9s ease-in-out infinite;
+  mix-blend-mode: normal;
+  opacity: 0.72;
+  animation: coverGoldGlint 7s ease-in-out infinite;
 }
 
 @keyframes coverGoldGlint {
-  0%, 100% { background-position: 15% 15%, 0% 0%; }
-  50% { background-position: 85% 85%, 100% 100%; }
+  0%, 100% { opacity: 0.52; }
+  50% { opacity: 0.92; }
 }
 
 .cover-content {
@@ -912,7 +906,7 @@ body[data-theme="royal-obsidian"] .sheet-face.cover-front {
 .book-scene.mode-single .book-wrapper.state-closed-front,
 .book-scene.mode-single .book-wrapper.state-open,
 .book-scene.mode-single .book-wrapper.state-closed-back {
-  transform: translateX(0%) rotateX(1.5deg);
+  transform: none;
 }
 
 .book-scene.mode-single .book-floor-shadow,
@@ -941,8 +935,14 @@ body[data-theme="royal-obsidian"] .sheet-face.cover-front {
   left: 0;
   width: 100%;
   transform-origin: left center;
+  transform: translateZ(0px);
   transition: transform 0.78s cubic-bezier(0.645, 0.045, 0.355, 1), opacity 0.55s ease;
   opacity: 1;
+}
+
+.book-scene.mode-single .book-sheet.under-sheet {
+  transform: translateZ(-12px);
+  transition: none;
 }
 
 .book-scene.mode-single .book-sheet.flipped {

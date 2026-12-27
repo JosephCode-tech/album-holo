@@ -274,10 +274,12 @@
     _applyInstantState() {
       this.sheets.forEach((sheet, i) => {
         const isFlipped = i < this.currentSheet;
+        const isActive = i === this.currentSheet;
         sheet.classList.toggle('flipped', isFlipped);
-        sheet.classList.remove('turning');
-        sheet.style.visibility = isFlipped ? 'hidden' : 'visible';
-        sheet.style.zIndex = i === this.currentSheet ? this.totalSheets + 10 : this.totalSheets - i;
+        sheet.classList.remove('turning', 'under-sheet');
+        // ONLY the single active sheet is visible at rest — 0% chance of mobile Z-fighting!
+        sheet.style.visibility = isActive ? 'visible' : 'hidden';
+        sheet.style.zIndex = isActive ? this.totalSheets + 10 : this.totalSheets - i;
       });
       this._updateBookPosition();
     }
@@ -309,6 +311,7 @@
 
       const sheetIdx = this.currentSheet;
       const sheet = this.sheets[sheetIdx];
+      const nextSheet = this.sheets[sheetIdx + 1];
       if (!sheet) return false;
 
       const Sound = global.WaifuAlbum.Sound;
@@ -318,6 +321,13 @@
         Sound.playPageFlip(true);
       }
 
+      // Physically separate the underneath target page by -12px in Z during the flip!
+      if (nextSheet) {
+        nextSheet.classList.add('under-sheet');
+        nextSheet.style.visibility = 'visible';
+      }
+
+      sheet.classList.remove('under-sheet');
       sheet.style.visibility = 'visible';
       sheet.style.zIndex = this.totalSheets + 25 + sheetIdx;
       sheet.classList.add('turning');
@@ -329,11 +339,9 @@
 
       setTimeout(() => {
         sheet.classList.remove('turning');
-        if (sheet.classList.contains('flipped')) {
-          sheet.style.visibility = 'hidden';
-        }
+        if (nextSheet) nextSheet.classList.remove('under-sheet');
         this._settleZIndices();
-      }, 640);
+      }, 680);
 
       return true;
     }
@@ -341,6 +349,7 @@
     prevPage() {
       if (this.currentSheet <= 0) return false;
 
+      const prevVisibleSheet = this.sheets[this.currentSheet];
       this.currentSheet--;
       const sheetIdx = this.currentSheet;
       const sheet = this.sheets[sheetIdx];
@@ -353,6 +362,12 @@
         Sound.playPageFlip(false);
       }
 
+      if (prevVisibleSheet) {
+        prevVisibleSheet.classList.add('under-sheet');
+        prevVisibleSheet.style.visibility = 'visible';
+      }
+
+      sheet.classList.remove('under-sheet');
       sheet.style.visibility = 'visible';
       sheet.style.zIndex = this.totalSheets + 25 + (this.totalSheets - sheetIdx);
       sheet.classList.add('turning');
@@ -363,8 +378,9 @@
 
       setTimeout(() => {
         sheet.classList.remove('turning');
+        if (prevVisibleSheet) prevVisibleSheet.classList.remove('under-sheet');
         this._settleZIndices();
-      }, 640);
+      }, 680);
 
       return true;
     }
@@ -401,8 +417,12 @@
 
     _settleZIndices() {
       this.sheets.forEach((s, i) => {
-        if (!s.classList.contains('turning')) {
-          s.style.zIndex = i === this.currentSheet ? this.totalSheets + 10 : this.totalSheets - i;
+        const isTurning = s.classList.contains('turning');
+        const isActive = i === this.currentSheet;
+        if (!isTurning) {
+          s.classList.remove('under-sheet');
+          s.style.zIndex = isActive ? this.totalSheets + 10 : this.totalSheets - i;
+          s.style.visibility = isActive ? 'visible' : 'hidden';
         }
       });
     }
