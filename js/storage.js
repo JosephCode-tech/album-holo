@@ -74,7 +74,13 @@
         }
       }
 
-      // Seed initial sample only on very first launch
+      // In Cloud Mode (GitHub Pages) or Published Bundle Mode, artworks live online —
+      // never try to write local seed samples to GitHub API!
+      if (this.isCloudEnabled() || this.isPublishedBundle()) {
+        return;
+      }
+
+      // Seed initial sample only on very first local launch
       const initialized = await this.getMeta('initialized');
       if (!initialized) {
         for (const art of SAMPLE_ARTWORKS) {
