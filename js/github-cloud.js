@@ -1,10 +1,10 @@
 /* ==========================================================================
    JOSEPH ARTS — 100% Pure GitHub Cloud Engine (GitHub Pages + GitHub API)
-   Zero external databases (no Supabase needed!):
-   - Public Followers: Instant Read-Only album loaded from artworks/catalog.json
-   - Creator (Joseph Arts): Secure GitHub Token stored ONLY in your browser.
-     Uploading/editing/deleting commits directly to JosephCode-tech/album-holo
-     in 100% original lossless image quality!
+   Zero-stale-cache architecture:
+   - Reads catalog.json from GitHub Contents REST API (instant consistency —
+     never suffers from raw.githubusercontent.com's 5-minute CDN lag!).
+   - Uploads new drawings with unique filenames in 100% original lossless
+     quality straight to artworks/images/ in JosephCode-tech/album-holo.
    ========================================================================== */
 
 (function (global) {
@@ -22,10 +22,21 @@
     return btoa(binary);
   }
 
+  function base64ToUtf8(b64) {
+    const clean = String(b64 || '').replace(/\s+/g, '');
+    const binary = atob(clean);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+
   class GitHubCloud {
     constructor() {
       this.token = null;
       this.cachedArtworks = null;
+      this.lastCatalogSha = null;
     }
 
     getConfig() {
@@ -38,10 +49,6 @@
       return proto === 'file:' || host === 'localhost' || host === '127.0.0.1';
     }
 
-    /**
-     * Cloud mode is automatically active on GitHub Pages / public HTTPS domains,
-     * OR locally if Joseph explicitly signed in with his GitHub Token.
-     */
     isEnabled() {
       const c = this.getConfig();
       if (!c.enabled || !c.owner || !c.repo) return false;
@@ -103,7 +110,7 @@
 
       const repoData = await res.json();
       if (repoData.permissions && repoData.permissions.push === false) {
-        throw new Error('Este Token solo tiene lectura. Activa el permiso "Contents: Read and write".');
+        throw new Error('Este Token solo tiene lectura. Activa el permiso "repo" o "Contents: Read and write".');
       }
 
       this.token = cleanToken;
@@ -116,47 +123,53 @@
       localStorage.removeItem(TOKEN_KEY);
     }
 
-    async fetchArtworks() {
-      // 1. Try fresh raw.githubusercontent.com first (instant updates without waiting for Pages rebuild!)
-      const rawUrl = `${this.getRawBase()}/${this.getCatalogPath()}?t=${Date.now()}`;
-      try {
-        const res = await fetch(rawUrl, { cache: 'no-store' });
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data)) {
-            this.cachedArtworks = data.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-            return this.cachedArtworks;
-          }
-        }
-      } catch {
-        // Fallback to local relative catalog.json below
-      }
-
-      // 2. Fallback to GitHub Pages static catalog.json
-      const fallbackRes = await fetch(`./${this.getCatalogPath()}?t=${Date.now()}`, { cache: 'no-store' });
-      if (fallbackRes.ok) {
-        const data = await fallbackRes.json();
-        if (Array.isArray(data)) {
-          this.cachedArtworks = data.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-          return this.cachedArtworks;
-        }
-      }
-
-      return [];
-    }
-
-    async _getFileSha(path) {
+    /**
+     * Fetches the live, real-time catalog directly from GitHub Contents REST API
+     * (ZERO 5-minute CDN staleness!). Falls back to static Pages JSON if offline/rate-limited.
+     */
+    async fetchCatalogWithSha() {
       const headers = { Accept: 'application/vnd.github+json' };
       if (this.token) headers.Authorization = `Bearer ${this.token}`;
 
-      const res = await fetch(`${this.getApiBase()}/contents/${path}?ref=${this.getBranch()}&t=${Date.now()}`, {
-        headers,
-        cache: 'no-store'
-      });
-      if (res.status === 404) return null;
-      if (!res.ok) return null;
-      const data = await res.json();
-      return data.sha || null;
+      const apiUrl = `${this.getApiBase()}/contents/${this.getCatalogPath()}?ref=${this.getBranch()}&t=${Date.now()}`;
+      try {
+        const res = await fetch(apiUrl, { headers, cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          const decoded = base64ToUtf8(data.content);
+          const parsed = JSON.parse(decoded);
+          if (Array.isArray(parsed)) {
+            const sorted = parsed.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+            this.cachedArtworks = sorted;
+            this.lastCatalogSha = data.sha || null;
+            return { artworks: sorted, sha: this.lastCatalogSha };
+          }
+        }
+      } catch (err) {
+        console.warn('GitHub API catalog fetch failed, trying static fallback:', err);
+      }
+
+      // Static fallback (GitHub Pages deployed catalog.json)
+      try {
+        const fallbackRes = await fetch(`./${this.getCatalogPath()}?t=${Date.now()}`, { cache: 'no-store' });
+        if (fallbackRes.ok) {
+          const parsed = await fallbackRes.json();
+          if (Array.isArray(parsed)) {
+            const sorted = parsed.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+            this.cachedArtworks = sorted;
+            return { artworks: sorted, sha: this.lastCatalogSha };
+          }
+        }
+      } catch {
+        // Ignore
+      }
+
+      return { artworks: this.cachedArtworks || [], sha: this.lastCatalogSha };
+    }
+
+    async fetchArtworks() {
+      const { artworks } = await this.fetchCatalogWithSha();
+      return artworks;
     }
 
     async _putFile(path, base64Content, message, existingSha = null) {
@@ -190,7 +203,6 @@
     }
 
     async uploadImageIfNeeded(imageValue) {
-      // Keep already hosted URLs or repo relative asset paths as-is
       if (!imageValue || !imageValue.startsWith('data:image/')) {
         return imageValue;
       }
@@ -217,41 +229,46 @@
       return `${this.getRawBase()}/${path}`;
     }
 
-    async saveCatalog(artworks, commitMessage = 'Actualizar catálogo Joseph Arts') {
+    async saveCatalog(artworks, commitMessage = 'Actualizar catálogo Joseph Arts', knownSha = null) {
       const sorted = [...artworks].map((a, idx) => ({ ...a, order: idx }));
       const path = this.getCatalogPath();
-      const sha = await this._getFileSha(path);
+      const sha = knownSha || this.lastCatalogSha;
       const base64 = utf8ToBase64(JSON.stringify(sorted, null, 2) + '\n');
-      await this._putFile(path, base64, commitMessage, sha);
+      const result = await this._putFile(path, base64, commitMessage, sha);
       this.cachedArtworks = sorted;
+      this.lastCatalogSha = result?.content?.sha || null;
       return sorted;
     }
 
     async saveArtwork(artwork) {
-      const current = this.cachedArtworks ? [...this.cachedArtworks] : await this.fetchArtworks();
+      // Always pull real-time catalog & SHA from GitHub API first (never stale CDN!)
+      const { artworks: current, sha } = await this.fetchCatalogWithSha();
       const hostedImageUrl = await this.uploadImageIfNeeded(artwork.image);
       const updatedRecord = { ...artwork, image: hostedImageUrl };
 
-      const idx = current.findIndex((a) => a.id === updatedRecord.id);
+      const list = [...current];
+      const idx = list.findIndex((a) => a.id === updatedRecord.id);
       if (idx >= 0) {
-        current[idx] = updatedRecord;
+        list[idx] = updatedRecord;
       } else {
-        updatedRecord.order = current.length;
-        current.push(updatedRecord);
+        updatedRecord.order = list.length;
+        list.push(updatedRecord);
       }
 
-      await this.saveCatalog(current, `${idx >= 0 ? 'Editar' : 'Añadir'} obra: ${updatedRecord.title}`);
+      await this.saveCatalog(list, `${idx >= 0 ? 'Editar' : 'Añadir'} obra: ${updatedRecord.title}`, sha);
       return updatedRecord;
     }
 
     async saveAllOrders(artworks) {
-      await this.saveCatalog(artworks, 'Reordenar páginas del álbum');
+      const { sha } = await this.fetchCatalogWithSha();
+      await this.saveCatalog(artworks, 'Reordenar páginas del álbum', sha);
     }
 
     async deleteArtwork(id) {
-      const current = this.cachedArtworks ? [...this.cachedArtworks] : await this.fetchArtworks();
+      const { artworks: current, sha } = await this.fetchCatalogWithSha();
       const filtered = current.filter((a) => a.id !== id);
-      await this.saveCatalog(filtered, `Eliminar obra: ${id}`);
+      await this.saveCatalog(filtered, `Eliminar obra: ${id}`, sha);
+      return filtered;
     }
   }
 

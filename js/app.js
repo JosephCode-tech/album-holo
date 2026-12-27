@@ -352,17 +352,30 @@
     const ok = confirm(`¿Seguro que deseas eliminar "${target.title}" del álbum?`);
     if (!ok) return;
 
-    const Storage = global.WaifuAlbum.Storage;
-    await Storage.deleteArtwork(state.editingId);
-    state.artworks = await Storage.getAllArtworks();
-    // Re-index order cleanly
-    state.artworks.forEach((a, i) => (a.order = i));
-    await Storage.saveAllArtworks(state.artworks);
+    const delBtn = document.getElementById('editor-delete-btn');
+    const prevTxt = delBtn.textContent;
+    delBtn.disabled = true;
+    delBtn.textContent = 'Eliminando...';
 
-    closeModal('editor-modal');
-    global.WaifuAlbum.Book.render(state.artworks, state.settings, null, state.viewerMode);
-    global.WaifuAlbum.Sound.playClick();
-    showToast(`"${target.title}" eliminada del álbum.`, '✕');
+    try {
+      const Storage = global.WaifuAlbum.Storage;
+      await Storage.deleteArtwork(state.editingId);
+      state.artworks = await Storage.getAllArtworks();
+      if (!Storage.isCloudEnabled()) {
+        state.artworks.forEach((a, i) => (a.order = i));
+        await Storage.saveAllArtworks(state.artworks);
+      }
+
+      closeModal('editor-modal');
+      global.WaifuAlbum.Book.render(state.artworks, state.settings, null, state.viewerMode);
+      global.WaifuAlbum.Sound.playClick();
+      showToast(`"${target.title}" eliminada del álbum.`, '✕');
+    } catch (err) {
+      showToast(err.message || 'No se pudo eliminar la obra.', '⚠');
+    } finally {
+      delBtn.disabled = false;
+      delBtn.textContent = prevTxt;
+    }
   }
 
   /* ---------- Gallery Index / Reorder Modal ---------- */

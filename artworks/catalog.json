@@ -1,17 +1,17 @@
 [
   {
-    "id": "sample-starlight-siren",
-    "title": "Starlight Siren · Aurelia",
-    "subtitle": "星海の歌姫 // CELESTIAL LGR",
-    "rarity": "LGR",
-    "holo": "galaxy",
-    "frame": "crystal",
-    "holoIntensity": 1.15,
-    "note": "Ilustración inicial de muestra. Entra en Modo Creador (?admin=1) para subir tus propios dibujos directo a GitHub.",
-    "date": "2026-12-22",
-    "favorite": true,
+    "id": "art-1798402905286-fcsdj",
+    "title": "MANDY",
+    "subtitle": "GTA VI",
+    "rarity": "UR",
+    "holo": "sakura-gold",
+    "frame": "ssr",
+    "holoIntensity": 1.05,
+    "date": "2026-12-27",
+    "note": "",
+    "favorite": false,
     "order": 0,
-    "image": "./assets/samples/starlight-siren.jpg"
+    "image": "https://raw.githubusercontent.com/JosephCode-tech/album-holo/main/artworks/images/joseph-arts-1798402905287-3ezf.jpg"
   },
   {
     "id": "art-1798402970533-blbmi",
