@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JOSEPH ARTS · Álbum Virtual Holográfico 360°</title>
+  <link rel="icon" type="image/png" href="./assets/brand/favicon.png" />
+
+  <!-- Luxury Anime Display & Japanese Fonts (Graceful Offline Fallback) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+JP:wght@400;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Modular Stylesheets -->
+  <link rel="stylesheet" href="./css/theme.css" />
+  <link rel="stylesheet" href="./css/holo-cards.css" />
+  <link rel="stylesheet" href="./css/book.css" />
+  <link rel="stylesheet" href="./css/studio3d.css" />
+</head>
+<body data-theme="joseph-navy-gold">
+  <!-- Ambient Background Layers -->
+  <div class="app-backdrop"></div>
+  <canvas id="ambient-canvas"></canvas>
+  <div class="app-vignette"></div>
+
+  <!-- Main App Shell -->
+  <div class="app-shell">
+    <!-- Top Anime Collector HUD -->
+    <header class="top-hud">
+      <div class="brand-cluster" id="brand-home-btn" title="Ir a la Portada">
+        <div class="brand-crest">
+          <img src="./assets/brand/joseph-arts-shark-transparent.png" alt="Joseph Arts Logo" draggable="false" />
+        </div>
+        <div class="brand-titles">
+          <span class="brand-jp">秘蔵アートブック // OFFICIAL COLLECTION</span>
+          <span class="brand-name" id="hud-brand-name">JOSEPH ARTS</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button class="btn btn-primary creator-only" id="btn-add-artwork">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span>Añadir Dibujo</span>
+        </button>
+
+        <button class="btn btn-gold" id="btn-open-gallery">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+          <span class="btn-label-hide-sm">Índice / Galería</span>
+        </button>
+
+        <button class="btn creator-only" id="btn-open-publish" title="Exportar versión de solo lectura para seguidores">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+          </svg>
+          <span class="btn-label-hide-sm">Compartir</span>
+        </button>
+
+        <button class="btn btn-danger" id="btn-admin-logout" style="display:none;" title="Salir de Modo Creador en la nube">
+          <span>Salir Admin</span>
+        </button>
+
+        <div class="sound-control" title="Volumen de hojas y efectos">
+          <button class="btn btn-icon active" id="btn-mute" aria-label="Silenciar sonido">🔊</button>
+          <input type="range" id="sound-volume" min="0" max="1" step="0.05" value="0.65" />
+        </div>
+      </div>
+    </header>
+
+    <!-- Center Virtual 3D Book Stage -->
+    <main class="main-stage">
+      <button class="stage-nav-arrow stage-nav-prev" id="btn-prev-page" title="Página anterior (←)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </button>
+
+      <div class="book-scene mode-single" id="book-scene">
+        <div class="book-wrapper state-closed-front" id="book-wrapper">
+          <div class="book-floor-shadow"></div>
+          <div class="book-stack-left" id="book-stack-left"></div>
+          <div class="book-stack-right" id="book-stack-right"></div>
+          <div class="book-spine-core"></div>
+          <div id="book-sheets"></div>
+        </div>
+      </div>
+
+      <button class="stage-nav-arrow stage-nav-next" id="btn-next-page" title="Siguiente página (→)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </button>
+    </main>
+
+    <!-- Bottom Floating Navigation Dock -->
+    <footer class="bottom-dock">
+      <div class="dock-pill">
+        <button class="btn btn-icon" id="dock-cover-btn" title="Portada (Inicio)">📕</button>
+        <button class="btn btn-icon" id="dock-prev-page" title="Página anterior">←</button>
+        <div class="page-indicator" id="page-indicator-text">
+          <strong>Portada</strong>
+        </div>
+        <button class="btn btn-icon" id="dock-next-page" title="Siguiente página">→</button>
+        <div class="dock-divider creator-only"></div>
+        <button class="btn btn-icon creator-only" id="dock-add-btn" title="Añadir nuevo dibujo">+</button>
+        <div class="hint-badge">
+          <span class="kbd">←</span><span class="kbd">→</span> Pasar página · Clic en carta = <strong>360° 3D</strong>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ======================================================================
+       FULLSCREEN 360° 3D COLLECTIBLE CARD INSPECTION STUDIO
+       ====================================================================== -->
+  <section class="studio3d-overlay" id="studio3d-overlay" data-light="sakura" aria-label="Estudio 360 3D">
+    <div class="studio3d-header">
+      <div class="studio3d-info">
+        <span class="rarity-tag rarity-UR" id="studio3d-rarity">UR</span>
+        <div class="studio3d-title-wrap">
+          <h2 class="studio3d-title" id="studio3d-title">Obra</h2>
+          <span class="studio3d-subtitle" id="studio3d-subtitle">Colección Holográfica 360°</span>
+        </div>
+      </div>
+
+      <div class="studio3d-telemetry">
+        <span class="telemetry-pill" id="studio3d-angle-readout">360° · Y:0° X:0°</span>
+        <span class="telemetry-pill" id="studio3d-zoom-readout">100%</span>
+        <button class="btn btn-danger" id="studio3d-close">✕ Cerrar (ESC)</button>
+      </div>
+    </div>
+
+    <div class="studio3d-viewport" id="studio3d-viewport">
+      <div class="studio3d-holo-ring"></div>
+      <div class="card3d-perspective">
+        <div class="card3d-zoom-pan" id="card3d-zoom-pan">
+          <div class="card3d-rig" id="card3d-rig">
+            <!-- Solid Rounded Metallic Gold Core Layers (Zero Corner Gaps at 360°) -->
+            <div class="card3d-core-layer" style="--z: -4px;"></div>
+            <div class="card3d-core-layer" style="--z: -3px;"></div>
+            <div class="card3d-core-layer" style="--z: -2px;"></div>
+            <div class="card3d-core-layer" style="--z: -1px;"></div>
+            <div class="card3d-core-layer card3d-core-bright" style="--z: 0px;"></div>
+            <div class="card3d-core-layer" style="--z: 1px;"></div>
+            <div class="card3d-core-layer" style="--z: 2px;"></div>
+            <div class="card3d-core-layer" style="--z: 3px;"></div>
+            <div class="card3d-core-layer" style="--z: 4px;"></div>
+
+            <!-- Front Face (Dynamic Artwork + Holographic Shaders) -->
+            <div class="card3d-face card3d-face-front" id="card3d-face-front"></div>
+
+            <!-- Ornate Joseph Arts Collector Card Back (Minimalist Luxury) -->
+            <div class="card3d-face card3d-face-back" id="card3d-face-back">
+              <div class="card3d-back-holo"></div>
+              <div class="card3d-back-frame"></div>
+
+              <div class="card3d-back-header">
+                <span class="card3d-back-jp">★ EDICIÓN OFICIAL ★</span>
+              </div>
+
+              <div class="card3d-back-emblem-wrap">
+                <svg class="card3d-back-sigil" viewBox="0 0 200 200" fill="none" stroke="currentColor">
+                  <circle cx="100" cy="100" r="92" stroke-width="1.5" />
+                  <circle cx="100" cy="100" r="82" stroke-width="1" stroke-dasharray="4 4" />
+                  <polygon points="100,12 178,144 22,144" stroke-width="1" opacity="0.55" />
+                  <polygon points="100,188 178,56 22,56" stroke-width="1" opacity="0.55" />
+                </svg>
+                <img class="card3d-back-logo" src="./assets/brand/joseph-arts-gold-transparent.png" alt="Joseph Arts Official Seal" draggable="false" />
+              </div>
+
+              <div class="card3d-back-footer">
+                <div class="card3d-back-divider"></div>
+                <span class="card3d-back-brand">TARJETAS COLECCIONABLES</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="studio3d-dock">
+      <div class="studio3d-controls-row">
+        <button class="btn" id="studio3d-autospin" title="Giro automático continuo 360°">↻ Auto-Giro 360°</button>
+        <button class="btn" id="studio3d-flip" title="Voltear carta 180°">⇄ Voltear 180°</button>
+        <button class="btn" id="studio3d-pan-toggle" title="Arrastrar para desplazar cuando hay zoom">✋ Mover (Pan)</button>
+        <button class="btn" id="studio3d-reset" title="Resetear ángulo y zoom">⟲ Reset</button>
+
+        <div class="dock-divider"></div>
+
+        <button class="btn btn-icon" id="studio3d-zoom-out" title="Alejar">−</button>
+        <div class="studio-slider-group">
+          <span>Zoom</span>
+          <input type="range" id="studio3d-zoom-slider" min="0.5" max="4.5" step="0.05" value="1.05" />
+        </div>
+        <button class="btn btn-icon" id="studio3d-zoom-in" title="Acercar">+</button>
+
+        <div class="dock-divider"></div>
+
+        <select class="form-select" id="studio3d-holo-select" style="width:auto;padding:7px 12px;font-size:12px;">
+          <option value="prism">✦ Arcoíris TCG</option>
+          <option value="galaxy">✦ Galaxia Estelar</option>
+          <option value="sakura-gold">✦ Oro Sakura</option>
+          <option value="cyber">✦ Cyber Plasma</option>
+          <option value="secret-etch">✦ Grabado UR</option>
+          <option value="obsidian">✦ Cristal Místico</option>
+          <option value="procreate-metal">✦ Metálico 3D (Procreate)</option>
+        </select>
+
+        <div class="studio-slider-group">
+          <span>Brillo</span>
+          <input type="range" id="studio3d-intensity" min="0" max="1.5" step="0.05" value="1" />
+          <span id="studio3d-intensity-val" style="min-width:34px;">100%</span>
+        </div>
+
+        <div class="studio-light-swatches" title="Iluminación del estudio">
+          <button class="light-dot active" data-light="sakura" style="background:linear-gradient(135deg,#ff4fa3,#461257);" title="Luz Sakura"></button>
+          <button class="light-dot" data-light="cyber" style="background:linear-gradient(135deg,#38e8ff,#ff28b4);" title="Luz Cyber"></button>
+          <button class="light-dot" data-light="gold" style="background:linear-gradient(135deg,#f5c96b,#52360d);" title="Luz Dorada"></button>
+          <button class="light-dot" data-light="moon" style="background:linear-gradient(135deg,#9bb0ff,#10173a);" title="Luz Lunar"></button>
+        </div>
+      </div>
+
+      <div class="studio-hint-bar">
+        <span>🖱️ Arrastra para rotar libremente en <strong>360°</strong></span>
+        <span>·</span>
+        <span>🔍 Rueda del ratón / Doble clic para <strong>Zoom (hasta 450%)</strong></span>
+        <span>·</span>
+        <span>✋ Clic derecho o Shift + Arrastrar para mover</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       MODAL: UPLOAD / EDIT HOLOGRAPHIC ARTWORK STUDIO
+       ====================================================================== -->
+  <div class="modal-overlay" id="editor-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-jp">ホログラムカード工房 // HOLO STUDIO</span>
+          <h2 class="modal-title" id="editor-modal-title">Añadir Nuevo Dibujo al Álbum</h2>
+        </div>
+        <button class="btn btn-icon" data-close-modal="editor-modal">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="editor-grid">
+          <!-- Left Column: Live Interactive Holographic Preview + Dropzone -->
+          <div class="editor-preview-col">
+            <div class="editor-preview-stage" id="editor-preview-stage"></div>
+
+            <div class="dropzone-area" id="art-dropzone">
+              <strong style="color:#ffe49c;font-size:13px;">⬆ Subir o Arrastrar Tu Dibujo Aquí</strong>
+              <p>Soporta PNG, JPG, WEBP y GIF en alta resolución</p>
+              <small>El efecto holográfico se aplica automáticamente</small>
+              <input type="file" id="art-file-input" accept="image/*" hidden />
+            </div>
+          </div>
+
+          <!-- Right Column: Metadata, Rarity, Frame & Holo Controls -->
+          <div class="form-grid">
+            <div class="form-field full">
+              <label for="art-title">Nombre de la Waifu / Título del Dibujo *</label>
+              <input class="form-input" id="art-title" type="text" placeholder="Ej. Kitsune Celestial · Akari" maxlength="64" />
+            </div>
+
+            <div class="form-field full">
+              <label for="art-subtitle">Subtítulo / Etiqueta Estilo Anime</label>
+              <input class="form-input" id="art-subtitle" type="text" placeholder="Ej. 秘蔵アート // EDICIÓN ESPECIAL" maxlength="64" />
+            </div>
+
+            <div class="form-field">
+              <label for="art-rarity">Nivel / Rareza (de Normal a Máxima)</label>
+              <select class="form-select" id="art-rarity">
+                <option value="SSR">1 · SSR ★ Normal / Base</option>
+                <option value="SP">2 · SP ✧ Especial / Alternativa</option>
+                <option value="UR">3 · UR ★ Ultra Rare (Alta)</option>
+                <option value="LGR">4 · LGR ✦ Legendary (Muy Alta)</option>
+                <option value="MYTHIC">5 · MYTHIC ♛ Mítica (Máxima)</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="art-frame">Marco de Tarjeta</label>
+              <select class="form-select" id="art-frame">
+                <option value="ur">UR Dorado Imperial</option>
+                <option value="ssr">SSR Rosa Sakura</option>
+                <option value="cyber">Cyber Neón</option>
+                <option value="crystal">Cristal Full-Art</option>
+                <option value="borderless">Sin Marco (Arte Limpio)</option>
+              </select>
+            </div>
+
+            <div class="form-field full">
+              <label>Efecto Holográfico Coleccionable</label>
+              <div class="holo-picker-grid" id="editor-holo-picker">
+                <button type="button" class="holo-chip selected" data-holo="prism">
+                  <span class="holo-swatch swatch-prism"></span>Arcoíris TCG
+                </button>
+                <button type="button" class="holo-chip" data-holo="galaxy">
+                  <span class="holo-swatch swatch-galaxy"></span>Galaxia Estelar
+                </button>
+                <button type="button" class="holo-chip" data-holo="sakura-gold">
+                  <span class="holo-swatch swatch-sakura-gold"></span>Oro Sakura
+                </button>
+                <button type="button" class="holo-chip" data-holo="cyber">
+                  <span class="holo-swatch swatch-cyber"></span>Cyber Plasma
+                </button>
+                <button type="button" class="holo-chip" data-holo="secret-etch">
+                  <span class="holo-swatch swatch-secret-etch"></span>Grabado UR
+                </button>
+                <button type="button" class="holo-chip" data-holo="obsidian">
+                  <span class="holo-swatch swatch-obsidian"></span>Cristal Místico
+                </button>
+                <button type="button" class="holo-chip" data-holo="procreate-metal" style="grid-column:1/-1;justify-content:center;">
+                  <span class="holo-swatch swatch-procreate-metal"></span>✦ Metálico 3D (Estilo Procreate)
+                </button>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="art-intensity">
+                <span>Intensidad del Efecto</span>
+                <span id="art-intensity-label" style="color:var(--accent-gold);">105%</span>
+              </label>
+              <input type="range" id="art-intensity" min="0" max="1.5" step="0.05" value="1.05" style="accent-color:var(--accent-pink);margin-top:8px;" />
+            </div>
+
+            <div class="form-field">
+              <label for="art-date">Fecha de Creación</label>
+              <input class="form-input" id="art-date" type="date" />
+            </div>
+
+            <div class="form-field full">
+              <label for="art-note">Nota del Artista / Lore de la Página</label>
+              <textarea class="form-textarea" id="art-note" placeholder="Escribe detalles sobre tu dibujo, pinceles usados, historia del personaje..."></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-danger" id="editor-delete-btn" style="margin-right:auto;display:none;">🗑 Eliminar Obra</button>
+        <button class="btn" data-close-modal="editor-modal">Cancelar</button>
+        <button class="btn btn-primary" id="editor-save-btn">✦ Guardar en el Álbum</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL: GALLERY INDEX & PAGE REORDERING
+       ====================================================================== -->
+  <div class="modal-overlay" id="gallery-modal">
+    <div class="modal-card modal-xl">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-jp">目次・ギャラリー // ÍNDICE VISUAL</span>
+          <h2 class="modal-title">Índice del Álbum</h2>
+        </div>
+        <button class="btn btn-icon" data-close-modal="gallery-modal">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="gallery-toolbar">
+          <input class="form-input gallery-search" id="gallery-search" type="search" placeholder="Buscar por nombre o nota..." />
+          <div class="filter-pills" id="gallery-filters">
+            <button class="filter-pill active" data-filter="ALL">Todas</button>
+            <button class="filter-pill creator-only" data-filter="FAV">♥ Favoritas</button>
+            <button class="filter-pill" data-filter="SSR">1 · SSR</button>
+            <button class="filter-pill" data-filter="SP">2 · SP</button>
+            <button class="filter-pill" data-filter="UR">3 · UR</button>
+            <button class="filter-pill" data-filter="LGR">4 · LGR</button>
+            <button class="filter-pill" data-filter="MYTHIC">5 · MYTHIC</button>
+          </div>
+        </div>
+        <div class="gallery-grid" id="gallery-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL: COMPARTIR CON SEGUIDORES (SOLO LECTURA) — SOLO CREADOR
+       ====================================================================== -->
+  <div class="modal-overlay creator-only" id="publish-modal">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-jp">公開モード // SOLO LECTURA PARA FANS</span>
+          <h2 class="modal-title">Compartir Álbum con Seguidores</h2>
+        </div>
+        <button class="btn btn-icon" data-close-modal="publish-modal">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <p style="font-size:13px;line-height:1.55;color:var(--text-soft);margin-bottom:14px;">
+          Tus seguidores podrán hojear el álbum con sonido, activar los efectos holográficos/metálicos y girar tus dibujos en <strong>360° 3D + Zoom</strong>, pero <strong>no podrán agregar, editar ni borrar dibujos</strong>.
+        </p>
+
+        <div class="publish-steps">
+          <div class="publish-step">
+            <span class="publish-step-num">1</span>
+            <p>Haz clic en <strong>Descargar <code>album-config.js</code></strong> aquí abajo. Ese archivo empaqueta automáticamente todos tus dibujos en calidad original y bloquea el modo edición.</p>
+          </div>
+          <div class="publish-step">
+            <span class="publish-step-num">2</span>
+            <p>Haz una copia de tu carpeta <code>waifu-holo-album</code> (por ejemplo <code>album-publico</code>) y reemplaza el archivo <code>js/album-config.js</code> por el que descargaste.</p>
+          </div>
+          <div class="publish-step">
+            <span class="publish-step-num">3</span>
+            <p>Sube esa carpeta gratis arrastrándola a <strong>Netlify Drop</strong> (<code>app.netlify.com/drop</code>), <strong>GitHub Pages</strong> o <strong>Vercel</strong> y comparte el enlace con tus seguidores.</p>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button type="button" class="btn btn-primary" id="btn-download-public-config" style="width:100%;padding:12px;">
+            ⬇ Descargar album-config.js (Versión Seguidores)
+          </button>
+          <button type="button" class="btn btn-gold" id="btn-preview-viewer" style="width:100%;">
+            👁 Probar Vista Previa (Cómo lo verán mis seguidores)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL: ACCESO CREADOR EN VIVO (GITHUB PAGES + SUPABASE)
+       ====================================================================== -->
+  <div class="modal-overlay" id="admin-login-modal">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-jp">管理者ログイン // JOSEPH ARTS ADMIN</span>
+          <h2 class="modal-title">Acceso Creador (Modo En Vivo)</h2>
+        </div>
+        <button class="btn btn-icon" data-close-modal="admin-login-modal">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <p style="font-size:13px;line-height:1.5;color:var(--text-soft);margin-bottom:14px;">
+          Inicia sesión con tu cuenta de <strong>Joseph Arts</strong> para subir, editar o borrar dibujos en vivo directamente en tu álbum publicado.
+        </p>
+        <form id="admin-login-form" class="form-grid">
+          <div class="form-field full">
+            <label for="admin-email">Correo de Administrador</label>
+            <input class="form-input" id="admin-email" type="email" required placeholder="tu-correo@ejemplo.com" autocomplete="email" />
+          </div>
+          <div class="form-field full">
+            <label for="admin-password">Contraseña</label>
+            <input class="form-input" id="admin-password" type="password" required placeholder="••••••••" autocomplete="current-password" />
+          </div>
+          <div class="form-field full" style="margin-top:6px;">
+            <button type="submit" class="btn btn-primary" id="btn-admin-submit" style="width:100%;padding:12px;">
+              ✦ Entrar a Modo Creador
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Exit Preview Pill (Only shown during Creator's Viewer Preview) -->
+  <button class="preview-exit-pill" id="preview-exit-pill">
+    ✎ Volver a Modo Creador
+  </button>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Modular Engine Scripts (Work directly via file:// AND GitHub Pages) -->
+  <script src="./js/album-config.js"></script>
+  <script src="./js/supabase-cloud.js"></script>
+  <script src="./js/sound-engine.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/holo-engine.js"></script>
+  <script src="./js/studio3d-engine.js"></script>
+  <script src="./js/book-engine.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
