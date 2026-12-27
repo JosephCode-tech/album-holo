@@ -1,28 +1,33 @@
 /* ==========================================================================
-   JOSEPH ARTS — Configuración de Publicación (GitHub Pages + Supabase)
+   JOSEPH ARTS — Configuración Oficial de GitHub Pages (100% Solo GitHub)
    --------------------------------------------------------------------------
-   1) MODO LOCAL (por defecto en tu PC):
-      cloud.enabled = false, viewerMode = false
-      Funciona offline en tu computadora guardando tus dibujos en IndexedDB.
-
-   2) MODO EN VIVO EN GITHUB PAGES + SUPABASE (Recomendado):
-      Cambia cloud.enabled = true y pega tu supabaseUrl + supabaseAnonKey.
-      - Tus seguidores entran al link normal y SOLO ven el álbum (Solo Lectura).
-      - Tú entras con ?admin=1 (o haciendo 5 clics en tu logo JOSEPH ARTS)
-        para iniciar sesión y subir/editar dibujos EN VIVO sin tocar archivos.
+   - Seguidores en https://josephcode-tech.github.io/album-holo/
+     Ven automáticamente el álbum en Modo Solo Lectura (sin botones de edición).
+   - Creador (Joseph Arts):
+     Entra a https://josephcode-tech.github.io/album-holo/?admin=1
+     (o haz 5 clics rápidos en tu logotipo JOSEPH ARTS) y pega tu Token de
+     GitHub una sola vez para subir, editar y borrar dibujos EN VIVO.
    ========================================================================== */
 
 window.JOSEPH_ARTS_CONFIG = {
   viewerMode: false,
   publishedAt: null,
-  settings: null,
+  settings: {
+    albumTitle: 'JOSEPH ARTS',
+    albumSubtitle: 'Waifu Collection · Edición Holográfica',
+    artistName: 'Joseph Arts',
+    theme: 'joseph-navy-gold',
+    particlesEnabled: true
+  },
   publishedArtworks: null,
 
-  // Configuración para publicación en vivo (GitHub Pages + Supabase gratis)
-  cloud: {
-    enabled: false,
-    supabaseUrl: '',      // Ejemplo: 'https://xxxxxxxxxxxx.supabase.co'
-    supabaseAnonKey: '',  // Tu llave pública 'anon public' de Supabase
-    bucket: 'artworks'
+  // Sincronización directa con tu repositorio de GitHub (SIN Supabase!)
+  github: {
+    enabled: true,
+    owner: 'JosephCode-tech',
+    repo: 'album-holo',
+    branch: 'main',
+    catalogPath: 'artworks/catalog.json',
+    mediaFolder: 'artworks/images'
   }
 };

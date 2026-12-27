@@ -435,35 +435,36 @@
   </div>
 
   <!-- ======================================================================
-       MODAL: ACCESO CREADOR EN VIVO (GITHUB PAGES + SUPABASE)
+       MODAL: ACCESO CREADOR EN VIVO (100% SOLO GITHUB)
        ====================================================================== -->
   <div class="modal-overlay" id="admin-login-modal">
     <div class="modal-card modal-sm">
       <div class="modal-header">
         <div class="modal-title-group">
           <span class="modal-jp">管理者ログイン // JOSEPH ARTS ADMIN</span>
-          <h2 class="modal-title">Acceso Creador (Modo En Vivo)</h2>
+          <h2 class="modal-title">Acceso Creador (GitHub En Vivo)</h2>
         </div>
         <button class="btn btn-icon" data-close-modal="admin-login-modal">✕</button>
       </div>
 
       <div class="modal-body">
-        <p style="font-size:13px;line-height:1.5;color:var(--text-soft);margin-bottom:14px;">
-          Inicia sesión con tu cuenta de <strong>Joseph Arts</strong> para subir, editar o borrar dibujos en vivo directamente en tu álbum publicado.
+        <p style="font-size:13px;line-height:1.55;color:var(--text-soft);margin-bottom:14px;">
+          Pega tu <strong>Token de GitHub</strong> (solo se guarda en tu navegador, nunca en el código público) para subir, editar o borrar dibujos en vivo directo a <code>JosephCode-tech/album-holo</code>.
         </p>
         <form id="admin-login-form" class="form-grid">
           <div class="form-field full">
-            <label for="admin-email">Correo de Administrador</label>
-            <input class="form-input" id="admin-email" type="email" required placeholder="tu-correo@ejemplo.com" autocomplete="email" />
+            <label for="admin-github-token">Token Personal de GitHub (Contents: Read &amp; Write)</label>
+            <input class="form-input" id="admin-github-token" type="password" required placeholder="github_pat_... o ghp_..." autocomplete="off" />
           </div>
-          <div class="form-field full">
-            <label for="admin-password">Contraseña</label>
-            <input class="form-input" id="admin-password" type="password" required placeholder="••••••••" autocomplete="current-password" />
-          </div>
-          <div class="form-field full" style="margin-top:6px;">
+          <div class="form-field full" style="margin-top:4px;">
             <button type="submit" class="btn btn-primary" id="btn-admin-submit" style="width:100%;padding:12px;">
-              ✦ Entrar a Modo Creador
+              ✦ Activar Modo Creador En Vivo
             </button>
+          </div>
+          <div class="form-field full" style="text-align:center;margin-top:4px;">
+            <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="font-size:12px;color:var(--accent-gold);text-decoration:underline;">
+              ¿No tienes Token? Créalo aquí en 20 segundos →
+            </a>
           </div>
         </form>
       </div>
@@ -480,7 +481,7 @@
 
   <!-- Modular Engine Scripts (Work directly via file:// AND GitHub Pages) -->
   <script src="./js/album-config.js"></script>
-  <script src="./js/supabase-cloud.js"></script>
+  <script src="./js/github-cloud.js"></script>
   <script src="./js/sound-engine.js"></script>
   <script src="./js/storage.js"></script>
   <script src="./js/holo-engine.js"></script>

@@ -619,55 +619,53 @@
       }
     });
 
-    // Cloud Admin Login Form (GitHub Pages + Supabase Live Mode)
+    // Cloud Admin Login Form (100% Pure GitHub Live Mode)
     document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const Cloud = global.WaifuAlbum.Cloud;
-      if (!Cloud.isEnabled()) {
-        showToast('Primero activa Supabase en js/album-config.js.', '⚠');
-        return;
-      }
-
-      const email = document.getElementById('admin-email').value.trim();
-      const password = document.getElementById('admin-password').value;
+      const token = document.getElementById('admin-github-token').value.trim();
       const btn = document.getElementById('btn-admin-submit');
       btn.disabled = true;
-      btn.textContent = 'Verificando...';
+      btn.textContent = 'Verificando con GitHub...';
 
       try {
-        await Cloud.signIn(email, password);
+        await Cloud.signIn(token);
         state.viewerMode = false;
         state.isPreviewingViewer = false;
+        state.artworks = await global.WaifuAlbum.Storage.getAllArtworks();
         applyViewerMode();
         updateCloudAdminButtons();
         closeModal('admin-login-modal');
-        document.getElementById('admin-password').value = '';
-        global.WaifuAlbum.Book.render(state.artworks, state.settings, global.WaifuAlbum.Book.currentSheet, false);
+        document.getElementById('admin-github-token').value = '';
+        global.WaifuAlbum.Book.render(state.artworks, state.settings, 0, false);
         global.WaifuAlbum.Sound.playRarityReveal();
-        showToast('¡Bienvenido Joseph Arts! Modo Creador En Vivo activado.', '★');
+        showToast('¡Conectado a GitHub! Todo lo que subas aparecerá en vivo.', '★');
       } catch (err) {
-        showToast(err.message || 'No se pudo iniciar sesión.', '⚠');
+        showToast(err.message || 'Token de GitHub inválido.', '⚠');
       } finally {
         btn.disabled = false;
-        btn.textContent = '✦ Entrar a Modo Creador';
+        btn.textContent = '✦ Activar Modo Creador En Vivo';
       }
     });
 
-    document.getElementById('btn-admin-logout').addEventListener('click', () => {
-      global.WaifuAlbum.Cloud.signOut();
-      state.viewerMode = true;
+    document.getElementById('btn-admin-logout').addEventListener('click', async () => {
+      const Cloud = global.WaifuAlbum.Cloud;
+      Cloud.signOut();
+      state.viewerMode = !Cloud.isLocalEnvironment();
       state.isPreviewingViewer = false;
       applyViewerMode();
       updateCloudAdminButtons();
-      global.WaifuAlbum.Book.render(state.artworks, state.settings, global.WaifuAlbum.Book.currentSheet, true);
+      state.artworks = await global.WaifuAlbum.Storage.getAllArtworks();
+      global.WaifuAlbum.Book.render(state.artworks, state.settings, 0, state.viewerMode);
       showToast('Sesión cerrada. Álbum en Modo Seguidores.', '🔒');
     });
 
-    // Secret 5 quick clicks on the Joseph Arts logo opens Cloud Admin Login when online
+    // Secret 5 quick clicks on the Joseph Arts logo opens GitHub Creator Login
     let logoTapCount = 0;
     let logoTapTimer = null;
     document.getElementById('brand-home-btn').addEventListener('click', () => {
-      if (!global.WaifuAlbum.Cloud.isEnabled()) return;
+      const cfg = global.JOSEPH_ARTS_CONFIG && global.JOSEPH_ARTS_CONFIG.github;
+      if (!cfg || !cfg.enabled) return;
       logoTapCount++;
       clearTimeout(logoTapTimer);
       logoTapTimer = setTimeout(() => (logoTapCount = 0), 1600);
@@ -711,10 +709,10 @@
     const params = new URLSearchParams(window.location.search);
     const wantsAdmin = params.get('admin') === '1';
 
+    Cloud.loadSession();
+
     if (Cloud.isEnabled()) {
-      // Live Cloud Mode (GitHub Pages + Supabase):
-      // Followers are Read-Only automatically; Creator logs in securely!
-      Cloud.loadSession();
+      // Live GitHub Pages Mode: Followers are Read-Only automatically; Creator logs in with Token!
       state.viewerMode = !Cloud.isAuthenticated();
     } else {
       const configViewer = Boolean(global.JOSEPH_ARTS_CONFIG && global.JOSEPH_ARTS_CONFIG.viewerMode);
@@ -732,10 +730,10 @@
       state.artworks = await Storage.getAllArtworks();
     } catch (err) {
       state.artworks = [];
-      showToast('No se pudieron cargar las obras de la nube.', '⚠');
+      showToast('No se pudieron cargar las obras desde GitHub.', '⚠');
     }
     state.settings =
-      (global.JOSEPH_ARTS_CONFIG && global.JOSEPH_ARTS_CONFIG.viewerMode && global.JOSEPH_ARTS_CONFIG.settings)
+      (global.JOSEPH_ARTS_CONFIG && global.JOSEPH_ARTS_CONFIG.settings)
         ? global.JOSEPH_ARTS_CONFIG.settings
         : await Storage.getSettings();
     applySettings();
@@ -764,8 +762,8 @@
     bindUI();
     Book.render(state.artworks, state.settings, 0, state.viewerMode);
 
-    // If Creator opened ?admin=1 on GitHub Pages while logged out, show Login modal automatically
-    if (Cloud.isEnabled() && wantsAdmin && !Cloud.isAuthenticated()) {
+    // If Creator opened ?admin=1 while logged out, show GitHub Token Login automatically
+    if (wantsAdmin && !Cloud.isAuthenticated()) {
       openModal('admin-login-modal');
     }
   }
