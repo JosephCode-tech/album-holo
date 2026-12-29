@@ -26,5 +26,19 @@
     "favorite": false,
     "order": 1,
     "image": "https://raw.githubusercontent.com/JosephCode-tech/album-holo/main/artworks/images/joseph-arts-1798402970533-e0xm.png"
+  },
+  {
+    "id": "art-1798571220255-1jnws",
+    "title": "Shergo",
+    "subtitle": "Kim possible",
+    "rarity": "SSR",
+    "holo": "cyber",
+    "frame": "crystal",
+    "holoIntensity": 1.05,
+    "date": "2026-12-29",
+    "note": "",
+    "favorite": false,
+    "order": 2,
+    "image": "https://raw.githubusercontent.com/JosephCode-tech/album-holo/main/artworks/images/joseph-arts-1798571220808-qk4w.png"
   }
 ]
